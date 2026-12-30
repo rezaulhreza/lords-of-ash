@@ -1,0 +1,6 @@
+.godot/
+build/
+*.blend1
+.DS_Store
+__pycache__/
+shots/
