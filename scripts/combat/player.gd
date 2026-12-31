@@ -450,7 +450,7 @@ func _try_vault() -> void:
 	var top := PhysicsRayQueryParameters3D.create(h.position + f * 0.25 + Vector3.UP * 1.6, h.position + f * 0.25 - Vector3.UP * 0.3, 1); var t := sp.intersect_ray(top); if not t or t.normal.y < 0.8: return
 	var ht: float = t.position.y - global_position.y; if ht < 0.5 or ht > 1.35: return
 	var land := PhysicsRayQueryParameters3D.create(h.position + f * 1.25 + Vector3.UP * (ht + 0.6), h.position + f * 1.25 - Vector3.UP * 1.5, 1); var l := sp.intersect_ray(land); if not l: return
-	var room := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * (ht + 0.7), l.position + Vector3.UP * 1.3, 1); if sp.intersect_ray(room): return
+	var room := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * (ht + 0.7), l.position + Vector3.UP * 1.3, 1 | 8); if sp.intersect_ray(room): return
 	vault_from = global_position; vault_to = l.position; set_meta("vy", t.position.y); set_state("vault"); rig.play("m/Jump", 0.08); rig.mod.feet_on = false; Snd.play3d("cloth", center(), 4); spend(5)
 func _vault(dt: float) -> void:
 	var T := 0.52; var k := clampf(state_t / T, 0, 1); rig.act_t = minf(rig.act_t + dt * 0.35, rig.act_len); var p := vault_from.lerp(vault_to, smoothstep(0, 1, k)); var top: float = get_meta("vy") + 0.10; p.y = lerpf(vault_from.y, top, smoothstep(0, 0.45, k)) if k < 0.5 else lerpf(top, vault_to.y, smoothstep(0.55, 1.0, k)); global_position = p; rig.mod.lean_goal.x = 0.5 * sin(k * PI)
