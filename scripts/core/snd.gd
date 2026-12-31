@@ -27,12 +27,14 @@ const LINES := {"nar_01": ["In Valdreth, the kings could not die. So the kingdom
 func _enter_tree() -> void:
 	process_mode = PROCESS_MODE_ALWAYS
 	for b in ["Hall", "SFX", "Music", "Voice", "Ambience"]:
-		AudioServer.add_bus(); var i := AudioServer.bus_count - 1; AudioServer.set_bus_name(i, b); AudioServer.set_bus_send(i, "SFX" if b == "Ambience" else "Master")
+		AudioServer.add_bus(); var i := AudioServer.bus_count - 1; AudioServer.set_bus_name(i, b); AudioServer.set_bus_send(i, "Master")
 	verb = AudioEffectReverb.new(); verb.room_size = 0.8; verb.damping = 0.45; verb.wet = 0.12; verb.dry = 1.0; verb.predelay_msec = 34; AudioServer.add_bus_effect(AudioServer.get_bus_index("SFX"), verb)
-	var cp := AudioEffectCompressor.new(); cp.threshold = -12; cp.ratio = 3.0; cp.attack_us = 200; cp.release_ms = 180; AudioServer.add_bus_effect(AudioServer.get_bus_index("SFX"), cp)
+	var cp := AudioEffectCompressor.new(); cp.threshold = -8; cp.ratio = 2.5; cp.attack_us = 2000; cp.release_ms = 120; cp.gain = 4.0; AudioServer.add_bus_effect(AudioServer.get_bus_index("SFX"), cp)
+	for q in [["Music", -7.0], ["Ambience", -8.0]]:   # the score and the wind sit under the fight, and dip for a moment at every blow
+		var dip := AudioEffectCompressor.new(); dip.sidechain = "SFX"; dip.threshold = -26; dip.ratio = 4.0; dip.attack_us = 2000; dip.release_ms = 260; dip.gain = q[1]; AudioServer.add_bus_effect(AudioServer.get_bus_index(q[0]), dip)
 	var lim := AudioEffectHardLimiter.new(); lim.ceiling_db = -0.6; AudioServer.add_bus_effect(0, lim)
 	for i in 30:
-		var p := AudioStreamPlayer3D.new(); p.bus = "SFX"; p.attenuation_model = AudioStreamPlayer3D.ATTENUATION_INVERSE_DISTANCE; p.unit_size = 7.0; p.max_distance = 75.0; p.attenuation_filter_cutoff_hz = 6500; p.panning_strength = 0.8; add_child(p); pool.append(p)
+		var p := AudioStreamPlayer3D.new(); p.bus = "SFX"; p.attenuation_model = AudioStreamPlayer3D.ATTENUATION_INVERSE_DISTANCE; p.unit_size = 10.0; p.max_db = 6.0; p.max_distance = 75.0; p.attenuation_filter_cutoff_hz = 6500; p.panning_strength = 0.8; add_child(p); pool.append(p)
 	for i in 8: var p := AudioStreamPlayer.new(); p.bus = "SFX"; add_child(p); flat.append(p)
 	voice_p = AudioStreamPlayer.new(); voice_p.bus = "Voice"; add_child(voice_p)
 

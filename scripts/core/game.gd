@@ -114,7 +114,7 @@ func apply_settings() -> void:
 	RenderingServer.directional_soft_shadow_filter_set_quality([1, 2, 4][settings.shadows]); RenderingServer.positional_soft_shadow_filter_set_quality([1, 2, 3][settings.shadows])
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if settings.vsync else DisplayServer.VSYNC_DISABLED); Engine.max_fps = settings.fps_cap if settings.vsync else 0
 	if not OS.has_feature("editor") and DisplayServer.get_name() != "headless": DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN if settings.fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
-	for b in [["Master", "master"], ["Music", "music"], ["SFX", "sfx"], ["Voice", "voice"]]:
+	for b in [["Master", "master"], ["Music", "music"], ["SFX", "sfx"], ["Ambience", "sfx"], ["Voice", "voice"]]:
 		var i := AudioServer.get_bus_index(b[0]); if i >= 0: AudioServer.set_bus_volume_db(i, linear_to_db(maxf(0.0001, settings[b[1]])))
 	if world and world.has_method("apply_quality"): world.apply_quality()
 
