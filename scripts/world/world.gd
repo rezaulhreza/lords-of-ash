@@ -108,7 +108,7 @@ func _crypt() -> void:
 	for q in [[-10, 91, 0], [-10, 79.4, 180], [-15.4, 85.2, 270]]: b.piece("wall_solid", Vector3(q[0], y, q[1]), q[2], Vector3(1.6, 0.58, 0.6), "crypt")
 	# contents
 	b.piece("sarcophagus", Vector3(0, y, 92), 0, 1.0, "crypt", false); b.piece("sarc_lid", Vector3(1.35, y + 0.35, 92.4), 6, 1.0, "crypt").rotation_degrees.z = -62
-	for q in [[-3.6, 91], [3.6, 91], [-3.6, 86], [3.6, 86], [-3.4, 73.5], [3.4, 76], [-3.4, 61], [3.5, 50]]: b.piece("sarcophagus", Vector3(q[0], y, q[1]), randf_range(-3, 3), 1.0, "crypt"); b.piece("sarc_lid", Vector3(q[0] + (0.0 if q[1] != 50 else 0.35), y + 0.88, q[1]), randf_range(-4, 4) + (0 if q[1] != 50 else 14), 1.0, "crypt", false)
+	for q in [[-3.6, 91], [3.6, 91], [-3.6, 88.2], [3.6, 86], [-3.4, 73.5], [3.4, 76], [-3.4, 61], [3.5, 50]]: b.piece("sarcophagus", Vector3(q[0], y, q[1]), randf_range(-3, 3), 1.0, "crypt"); b.piece("sarc_lid", Vector3(q[0] + (0.0 if q[1] != 50 else 0.35), y + 0.88, q[1]), randf_range(-4, 4) + (0 if q[1] != 50 else 14), 1.0, "crypt", false)
 	b.piece("rubble_0", Vector3(-3.4, y, 66), 20, 0.8, "crypt"); b.piece("rubble_2", Vector3(3.7, y, 58.9), 80, 0.6, "crypt"); b.piece("rubble_1", Vector3(-4.2, y, 44), 80, 0.6, "crypt")
 	for q in [[-1.5, 93.8], [1.7, 90.0], [-4.6, 82.6], [4.6, 82.2], [2.3, 60.4]]: b.candles(Vector3(q[0], y, q[1]), 6)
 	for q in [[-4.75, 88.8, 90, true], [4.75, 76.8, -90, false], [-4.75, 69, 90, true], [4.75, 53, -90, true], [-4.75, 47, 90, false], [3.35, 33, -90, true], [10, 63.95, 0, false], [-10, 90.3, 180, false]]: b.torch(Vector3(q[0], y + 2.5, q[1]), q[2], q[3])
@@ -236,7 +236,7 @@ func _bridge() -> void:
 	b.group("bridge"); var y := 4.0; for i in 4: b.piece("bridge", Vector3(0, y, -160.5 - i * 10.0), 90)
 	for z in [-154.8, -196.0]: for s in [-1, 1]: b.piece("tower_ruin" if z > -160 else "tower", Vector3(s * (7.4 if z > -160 else 13.8), y - 8 if z > -160 else y - 9.0, z - (0.0 if z > -160 else 4.0)), 45 + 90 * s, Vector3(0.62, 0.72, 0.62) if z > -160 else Vector3(0.86, 0.80, 0.86))
 	for i in 5: for s in [-1, 1]: if (i + s) % 3 != 0: b.piece("brazier", Vector3(s * 2.45, y, -157.0 - i * 9.6), 0, 0.72, "", true); if (i + s) % 3 != 0: b.fire(Vector3(s * 2.45, y + 1.02, -157.0 - i * 9.6), 0.55, 2.0, 10, i == 0 and s == 1)
-	var fl := Mats.stone("cobblestone_floor_04", Color(0.60, 0.61, 0.64), 0.36, 0.55, 0.35); b.slab(-14, -219, 14, -200, y, fl, 5.0); b.slab(-3.4, -200, 3.4, -199, y, fl, 1.0)
+	var fl := Mats.stone("cobblestone_floor_04", Color(0.60, 0.61, 0.64), 0.36, 0.55, 0.35); b.slab(-14, -219, 14, -200, y, fl, 5.0); b.slab(-3.4, -200, 3.4, -195.2, y, fl, 1.0)
 	for q in [[-8.4, -200.4, 0], [8.4, -200.4, 0], [-14, -206, -90], [-14, -214, -90], [14, -206, 90], [14, -214, 90]]: b.piece("battlement", Vector3(q[0], y, q[1]), q[2] + (180 if q[2] == 0 and false else 0), Vector3(1.25 if q[2] == 0 else 1.0, 0.62, 0.8))
 	# castle face
 	b.piece("great_portal", Vector3(0, y, -219.4), 0); for s in [-1, 1]:
@@ -248,7 +248,7 @@ func _bridge() -> void:
 	for s in [-1, 1]: b.statue(Vector3(s * 11.0, y, -216.0), 0, 2.9, 1.7)
 	# second bridge: the postern route, barred from the castle side
 	for i in 4: b.piece("bridge", Vector3(-20, y, -160.5 - i * 10.0), 90, Vector3(1, 1, 0.62)); 
-	b.slab(-23, -220, -17, -200, y, fl, 5.0); b.piece("battlement", Vector3(-23, y, -210), -90, Vector3(2.2, 0.62, 0.7))
+	b.slab(-23, -220, -17, -200, y, fl, 5.0); b.slab(-22.1, -200, -17.9, -195.2, y, fl, 1.0); b.piece("battlement", Vector3(-23, y, -210), -90, Vector3(2.2, 0.62, 0.7))
 	var g := Things.SwingGate.new(); g.flag = "postern"; g.transform = b.xf(Vector3(-20, y, -219.6), 180); var leaf := Node3D.new(); leaf.position = Vector3(-1.85, 0, 0); g.add_child(leaf); g.leaf = leaf; var ig: Node3D = load("res://assets/models/large_iron_gate/large_iron_gate.gltf").instantiate(); ig.scale = Vector3(1.25, 1.55, 1.25); ig.position.x = 1.85; leaf.add_child(ig); var bd := StaticBody3D.new(); bd.collision_layer = 1; var cs := CollisionShape3D.new(); var bx := BoxShape3D.new(); bx.size = Vector3(4, 5, 0.3); cs.shape = bx; cs.position.y = 2.5; bd.add_child(cs); g.add_child(bd); g.body = bd; b.zone.add_child(g)
 	post("b1", "crossbow", Vector3(-1.8, y, -183), 0); post("castellan", "castellan", Vector3(0, y, -210), 0)
 
