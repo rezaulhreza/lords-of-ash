@@ -36,7 +36,8 @@ void fragment() {
 	a += edge_light * COLOR.g * a * smoothstep(0.35, 0.7, n2);
 	float m = clamp((wn.y - 0.35) * 1.7, 0.0, 1.0) * smoothstep(0.42, 0.62, n2 * 0.6 + n1 * 0.5) + (1.0 - ao) * smoothstep(0.5, 0.75, n2) * 0.7;
 	m = clamp(m * moss, 0.0, 1.0);
-	a = mix(a, texture(moss_tex, wp.xz * 0.5 + wp.y * 0.3).rgb * vec3(0.42, 0.46, 0.34), m);
+	vec2 mu = wp.xz * 0.5 + wp.y * 0.3; vec2 mx = dFdx(mu), my = dFdy(mu);
+	if (m > 0.01) a = mix(a, textureGrad(moss_tex, mu, mx, my).rgb * vec3(0.42, 0.46, 0.34), m);
 	float wet = wetness * mix(0.45, 1.0, clamp(wn.y, 0.0, 1.0));
 	float pool = wetness * smoothstep(0.86, 0.99, wn.y) * smoothstep(0.50, 0.66, n1 * 0.55 + (1.0 - arm.r) * 0.35 + n2 * 0.25);
 	ALBEDO = a * mix(1.0, 0.55, wet * 0.8);

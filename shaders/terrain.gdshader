@@ -19,13 +19,18 @@ void fragment() {
 	float rock = smoothstep(0.80, 0.62, wn.y + (f - 0.5) * 0.18);
 	vec3 a = des(texture(grass_d, u).rgb, 0.62) * vec3(0.40, 0.42, 0.33) * mix(0.65, 1.2, n);
 	vec3 nm = texture(grass_n, u).rgb;
-	vec3 di = des(texture(dirt_d, u * 1.15).rgb, 0.7) * vec3(0.55, 0.51, 0.47);
-	a = mix(a, di, max(path, smoothstep(0.55, 0.75, n) * 0.6)); nm = mix(nm, texture(dirt_n, u * 1.15).rgb, path);
-	a = mix(a, des(texture(burn_d, u).rgb, 0.4) * 0.35, burn);
-	vec3 bw = pow(abs(wn), vec3(4.0)); bw /= bw.x + bw.y + bw.z;
-	vec3 rk = texture(rock_d, wp.zy * 0.16).rgb * bw.x + texture(rock_d, wp.xz * 0.16).rgb * bw.y + texture(rock_d, wp.xy * 0.16).rgb * bw.z;
-	vec3 rn = texture(rock_n, wp.zy * 0.16).rgb * bw.x + texture(rock_n, wp.xz * 0.16).rgb * bw.y + texture(rock_n, wp.xy * 0.16).rgb * bw.z;
-	a = mix(a, des(rk, 0.45) * vec3(0.52, 0.53, 0.55), rock); nm = mix(nm, rn, rock);
+	// each layer is read only where it shows; gradients are taken outside the branches so the edges stay clean
+	vec2 ux = dFdx(u), uy = dFdy(u); vec3 px = dFdx(wp) * 0.16, py = dFdy(wp) * 0.16;
+	float dirt = max(path, smoothstep(0.55, 0.75, n) * 0.6);
+	if (dirt > 0.01) { a = mix(a, des(textureGrad(dirt_d, u * 1.15, ux * 1.15, uy * 1.15).rgb, 0.7) * vec3(0.55, 0.51, 0.47), dirt); if (path > 0.01) nm = mix(nm, textureGrad(dirt_n, u * 1.15, ux * 1.15, uy * 1.15).rgb, path); }
+	if (burn > 0.01) a = mix(a, des(textureGrad(burn_d, u, ux, uy).rgb, 0.4) * 0.35, burn);
+	if (rock > 0.01) {
+		vec3 bw = pow(abs(wn), vec3(4.0)); bw = max(bw / (bw.x + bw.y + bw.z) - 0.06, 0.0); bw /= bw.x + bw.y + bw.z; vec3 q = wp * 0.16; vec3 rk = vec3(0.0); vec3 rn = vec3(0.0);
+		if (bw.x > 0.0) { rk += textureGrad(rock_d, q.zy, px.zy, py.zy).rgb * bw.x; rn += textureGrad(rock_n, q.zy, px.zy, py.zy).rgb * bw.x; }
+		if (bw.y > 0.0) { rk += textureGrad(rock_d, q.xz, px.xz, py.xz).rgb * bw.y; rn += textureGrad(rock_n, q.xz, px.xz, py.xz).rgb * bw.y; }
+		if (bw.z > 0.0) { rk += textureGrad(rock_d, q.xy, px.xy, py.xy).rgb * bw.z; rn += textureGrad(rock_n, q.xy, px.xy, py.xy).rgb * bw.z; }
+		a = mix(a, des(rk, 0.45) * vec3(0.52, 0.53, 0.55), rock); nm = mix(nm, rn, rock);
+	}
 	float pool = wetness * smoothstep(0.97, 0.998, wn.y) * smoothstep(0.52, 0.62, n * 0.5 + f * 0.5) * max(path, COLOR.b);
 	ALBEDO = a * mix(1.0, 0.62, wetness) * mix(1.0, 0.6, pool);
 	ROUGHNESS = mix(mix(0.93, 0.62, wetness * (0.4 + 0.6 * path)), 0.05, pool);
