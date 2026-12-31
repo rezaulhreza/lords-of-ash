@@ -63,9 +63,11 @@ func _physics_process(dt: float) -> void:
 			else: d *= 0.5; pts[a] += d; pts[b] -= d
 	for k in range(W, W * H):
 		var p := pts[k]
+		if up: var over := p.dot(fwd) - lerpf(top, low, minf(1.0, k / W / 4.0)); if over > 0.0: p -= fwd * over; old[k] -= fwd * over
 		for q in cs:
-			var n := Geometry3D.get_closest_point_to_segment(p, q[0], q[1]); var d := p - n; var l := d.length(); if l < q[2] and l > 0.001: p = n + d / l * q[2]
-		if up: var over := p.dot(fwd) - lerpf(top, low, minf(1.0, k / W / 4.0)); if over > 0.0: p -= fwd * over * 0.35
+			var n := Geometry3D.get_closest_point_to_segment(p, q[0], q[1]); var d := p - n; if d.length() >= q[2]: continue
+			if up: d -= fwd * (maxf(0.0, d.dot(fwd)) + 0.01)   # slide out behind, never round to the front
+			var l := d.length(); if l > 0.001: p = n + d / l * q[2]
 		if p.y < gy0: p.y = gy0; old[k] = old[k].lerp(p, 0.5)
 		pts[k] = p
 	_draw_mesh()
