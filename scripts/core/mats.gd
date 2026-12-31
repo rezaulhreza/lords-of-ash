@@ -62,7 +62,7 @@ func get_mat(slot: String, theme := "") -> Material:
 			match theme:
 				"soldier": c = Color(0.095, 0.075, 0.058)
 				"crossbow": c = Color(0.062, 0.070, 0.060)
-				"thrall": c = Color(0.070, 0.060, 0.054)
+				"thrall": c = Color(0.145, 0.122, 0.105)
 				"maren": c = Color(0.060, 0.078, 0.115)
 				"executioner": c = Color(0.085, 0.010, 0.012)
 				"castellan": c = Color(0.022, 0.034, 0.075)

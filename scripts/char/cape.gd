@@ -20,7 +20,7 @@ var color := Color(0.115, 0.011, 0.013)
 var caps := [["Hips", "UpperChest", 0.20], ["LeftUpperLeg", "LeftLowerLeg", 0.125], ["RightUpperLeg", "RightLowerLeg", 0.125], ["LeftLowerLeg", "LeftFoot", 0.10], ["RightLowerLeg", "RightFoot", 0.10]]
 
 func _ready() -> void:
-	top_level = true; mesh = am; global_transform = Transform3D.IDENTITY; extra_cull_margin = 3.0; pts.resize(W * H); old.resize(W * H); var s := rig.size; var dy := length * s / (H - 1)
+	top_level = true; layers = 2; mesh = am; global_transform = Transform3D.IDENTITY; extra_cull_margin = 3.0; pts.resize(W * H); old.resize(W * H); var s := rig.size; var dy := length * s / (H - 1)
 	for j in H:
 		for i in W:
 			uv.append(Vector2(float(i) / (W - 1), float(j) / (H - 1))); col.append(Color(1, 0, 0.5)); var w := (width + flare * j / (H - 1.0)) * s / (W - 1)
