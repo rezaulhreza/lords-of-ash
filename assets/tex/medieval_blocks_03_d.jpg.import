@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://ct7n754g3ebr6"
 path.s3tc="res://.godot/imported/medieval_blocks_03_d.jpg-df51333f7fe30912841a3a8e1ea64ab5.s3tc.ctex"
+path.etc2="res://.godot/imported/medieval_blocks_03_d.jpg-df51333f7fe30912841a3a8e1ea64ab5.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/tex/medieval_blocks_03_d.jpg"
-dest_files=["res://.godot/imported/medieval_blocks_03_d.jpg-df51333f7fe30912841a3a8e1ea64ab5.s3tc.ctex"]
+dest_files=["res://.godot/imported/medieval_blocks_03_d.jpg-df51333f7fe30912841a3a8e1ea64ab5.s3tc.ctex", "res://.godot/imported/medieval_blocks_03_d.jpg-df51333f7fe30912841a3a8e1ea64ab5.etc2.ctex"]
 
 [params]
 

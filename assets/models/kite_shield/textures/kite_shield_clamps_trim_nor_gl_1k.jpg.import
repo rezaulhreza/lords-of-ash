@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cecqp3d8esgf0"
 path.s3tc="res://.godot/imported/kite_shield_clamps_trim_nor_gl_1k.jpg-4ecbaac9ab4f9bc431ce165fb8e07abd.s3tc.ctex"
+path.etc2="res://.godot/imported/kite_shield_clamps_trim_nor_gl_1k.jpg-4ecbaac9ab4f9bc431ce165fb8e07abd.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/kite_shield/textures/kite_shield_clamps_trim_nor_gl_1k.jpg"
-dest_files=["res://.godot/imported/kite_shield_clamps_trim_nor_gl_1k.jpg-4ecbaac9ab4f9bc431ce165fb8e07abd.s3tc.ctex"]
+dest_files=["res://.godot/imported/kite_shield_clamps_trim_nor_gl_1k.jpg-4ecbaac9ab4f9bc431ce165fb8e07abd.s3tc.ctex", "res://.godot/imported/kite_shield_clamps_trim_nor_gl_1k.jpg-4ecbaac9ab4f9bc431ce165fb8e07abd.etc2.ctex"]
 
 [params]
 

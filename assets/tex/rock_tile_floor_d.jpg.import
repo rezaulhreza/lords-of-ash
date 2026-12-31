@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bb4m6pyudvrjp"
 path.s3tc="res://.godot/imported/rock_tile_floor_d.jpg-da6a57267af23cf47d20dc51aba9247e.s3tc.ctex"
+path.etc2="res://.godot/imported/rock_tile_floor_d.jpg-da6a57267af23cf47d20dc51aba9247e.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/tex/rock_tile_floor_d.jpg"
-dest_files=["res://.godot/imported/rock_tile_floor_d.jpg-da6a57267af23cf47d20dc51aba9247e.s3tc.ctex"]
+dest_files=["res://.godot/imported/rock_tile_floor_d.jpg-da6a57267af23cf47d20dc51aba9247e.s3tc.ctex", "res://.godot/imported/rock_tile_floor_d.jpg-da6a57267af23cf47d20dc51aba9247e.etc2.ctex"]
 
 [params]
 

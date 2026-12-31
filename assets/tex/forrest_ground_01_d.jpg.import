@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cadi3mjmcadpu"
 path.s3tc="res://.godot/imported/forrest_ground_01_d.jpg-7022fabe714f3515dde77f249a6320d6.s3tc.ctex"
+path.etc2="res://.godot/imported/forrest_ground_01_d.jpg-7022fabe714f3515dde77f249a6320d6.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/tex/forrest_ground_01_d.jpg"
-dest_files=["res://.godot/imported/forrest_ground_01_d.jpg-7022fabe714f3515dde77f249a6320d6.s3tc.ctex"]
+dest_files=["res://.godot/imported/forrest_ground_01_d.jpg-7022fabe714f3515dde77f249a6320d6.s3tc.ctex", "res://.godot/imported/forrest_ground_01_d.jpg-7022fabe714f3515dde77f249a6320d6.etc2.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://ds0m1j1mjvkt3"
 path.s3tc="res://.godot/imported/plastered_stone_wall_d.jpg-174f75f4587a6a3693169ea5ac58a939.s3tc.ctex"
+path.etc2="res://.godot/imported/plastered_stone_wall_d.jpg-174f75f4587a6a3693169ea5ac58a939.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/tex/plastered_stone_wall_d.jpg"
-dest_files=["res://.godot/imported/plastered_stone_wall_d.jpg-174f75f4587a6a3693169ea5ac58a939.s3tc.ctex"]
+dest_files=["res://.godot/imported/plastered_stone_wall_d.jpg-174f75f4587a6a3693169ea5ac58a939.s3tc.ctex", "res://.godot/imported/plastered_stone_wall_d.jpg-174f75f4587a6a3693169ea5ac58a939.etc2.ctex"]
 
 [params]
 

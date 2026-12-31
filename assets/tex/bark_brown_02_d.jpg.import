@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bcaopns3loeie"
 path.s3tc="res://.godot/imported/bark_brown_02_d.jpg-5207dcfa06c5d39ff7f4b53c6f745819.s3tc.ctex"
+path.etc2="res://.godot/imported/bark_brown_02_d.jpg-5207dcfa06c5d39ff7f4b53c6f745819.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/tex/bark_brown_02_d.jpg"
-dest_files=["res://.godot/imported/bark_brown_02_d.jpg-5207dcfa06c5d39ff7f4b53c6f745819.s3tc.ctex"]
+dest_files=["res://.godot/imported/bark_brown_02_d.jpg-5207dcfa06c5d39ff7f4b53c6f745819.s3tc.ctex", "res://.godot/imported/bark_brown_02_d.jpg-5207dcfa06c5d39ff7f4b53c6f745819.etc2.ctex"]
 
 [params]
 

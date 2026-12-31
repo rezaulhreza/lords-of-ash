@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c1umlhx4ut1bn"
 path.s3tc="res://.godot/imported/burned_ground_01_arm.jpg-57b50d4e60d1fb64d118fb7f2a37fbaf.s3tc.ctex"
+path.etc2="res://.godot/imported/burned_ground_01_arm.jpg-57b50d4e60d1fb64d118fb7f2a37fbaf.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/tex/burned_ground_01_arm.jpg"
-dest_files=["res://.godot/imported/burned_ground_01_arm.jpg-57b50d4e60d1fb64d118fb7f2a37fbaf.s3tc.ctex"]
+dest_files=["res://.godot/imported/burned_ground_01_arm.jpg-57b50d4e60d1fb64d118fb7f2a37fbaf.s3tc.ctex", "res://.godot/imported/burned_ground_01_arm.jpg-57b50d4e60d1fb64d118fb7f2a37fbaf.etc2.ctex"]
 
 [params]
 

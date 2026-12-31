@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cwnxivqr45ul7"
 path.s3tc="res://.godot/imported/cobblestone_floor_04_d.jpg-9507a4e56d7e5f95dd3616571cc35748.s3tc.ctex"
+path.etc2="res://.godot/imported/cobblestone_floor_04_d.jpg-9507a4e56d7e5f95dd3616571cc35748.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/tex/cobblestone_floor_04_d.jpg"
-dest_files=["res://.godot/imported/cobblestone_floor_04_d.jpg-9507a4e56d7e5f95dd3616571cc35748.s3tc.ctex"]
+dest_files=["res://.godot/imported/cobblestone_floor_04_d.jpg-9507a4e56d7e5f95dd3616571cc35748.s3tc.ctex", "res://.godot/imported/cobblestone_floor_04_d.jpg-9507a4e56d7e5f95dd3616571cc35748.etc2.ctex"]
 
 [params]
 

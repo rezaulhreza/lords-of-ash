@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dda24m72yaan7"
 path.s3tc="res://.godot/imported/rusty_metal_04_d.jpg-bd4ca8dcfd59090fc35d7f60ab4dd805.s3tc.ctex"
+path.etc2="res://.godot/imported/rusty_metal_04_d.jpg-bd4ca8dcfd59090fc35d7f60ab4dd805.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/tex/rusty_metal_04_d.jpg"
-dest_files=["res://.godot/imported/rusty_metal_04_d.jpg-bd4ca8dcfd59090fc35d7f60ab4dd805.s3tc.ctex"]
+dest_files=["res://.godot/imported/rusty_metal_04_d.jpg-bd4ca8dcfd59090fc35d7f60ab4dd805.s3tc.ctex", "res://.godot/imported/rusty_metal_04_d.jpg-bd4ca8dcfd59090fc35d7f60ab4dd805.etc2.ctex"]
 
 [params]
 

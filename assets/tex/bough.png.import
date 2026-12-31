@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c6n8a8uc0ek1k"
 path.s3tc="res://.godot/imported/bough.png-1c695003f40a72582ea7f5014aa095bc.s3tc.ctex"
+path.etc2="res://.godot/imported/bough.png-1c695003f40a72582ea7f5014aa095bc.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/tex/bough.png"
-dest_files=["res://.godot/imported/bough.png-1c695003f40a72582ea7f5014aa095bc.s3tc.ctex"]
+dest_files=["res://.godot/imported/bough.png-1c695003f40a72582ea7f5014aa095bc.s3tc.ctex", "res://.godot/imported/bough.png-1c695003f40a72582ea7f5014aa095bc.etc2.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c8i8s2j6xo4qm"
 path.s3tc="res://.godot/imported/worn_mossy_plasterwall_n.jpg-1b62687849cbb5ab436982e20c6ed6be.s3tc.ctex"
+path.etc2="res://.godot/imported/worn_mossy_plasterwall_n.jpg-1b62687849cbb5ab436982e20c6ed6be.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/tex/worn_mossy_plasterwall_n.jpg"
-dest_files=["res://.godot/imported/worn_mossy_plasterwall_n.jpg-1b62687849cbb5ab436982e20c6ed6be.s3tc.ctex"]
+dest_files=["res://.godot/imported/worn_mossy_plasterwall_n.jpg-1b62687849cbb5ab436982e20c6ed6be.s3tc.ctex", "res://.godot/imported/worn_mossy_plasterwall_n.jpg-1b62687849cbb5ab436982e20c6ed6be.etc2.ctex"]
 
 [params]
 

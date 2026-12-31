@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://rl7hs8pe7xb7"
 path.s3tc="res://.godot/imported/boulder_01_diff_1k.jpg-03359443518336c9525a440db8347e6c.s3tc.ctex"
+path.etc2="res://.godot/imported/boulder_01_diff_1k.jpg-03359443518336c9525a440db8347e6c.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/boulder_01/textures/boulder_01_diff_1k.jpg"
-dest_files=["res://.godot/imported/boulder_01_diff_1k.jpg-03359443518336c9525a440db8347e6c.s3tc.ctex"]
+dest_files=["res://.godot/imported/boulder_01_diff_1k.jpg-03359443518336c9525a440db8347e6c.s3tc.ctex", "res://.godot/imported/boulder_01_diff_1k.jpg-03359443518336c9525a440db8347e6c.etc2.ctex"]
 
 [params]
 

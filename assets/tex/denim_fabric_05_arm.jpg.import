@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bamp5bod4wwyl"
 path.s3tc="res://.godot/imported/denim_fabric_05_arm.jpg-156062b99a522f5440219ee2cd170db5.s3tc.ctex"
+path.etc2="res://.godot/imported/denim_fabric_05_arm.jpg-156062b99a522f5440219ee2cd170db5.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/tex/denim_fabric_05_arm.jpg"
-dest_files=["res://.godot/imported/denim_fabric_05_arm.jpg-156062b99a522f5440219ee2cd170db5.s3tc.ctex"]
+dest_files=["res://.godot/imported/denim_fabric_05_arm.jpg-156062b99a522f5440219ee2cd170db5.s3tc.ctex", "res://.godot/imported/denim_fabric_05_arm.jpg-156062b99a522f5440219ee2cd170db5.etc2.ctex"]
 
 [params]
 

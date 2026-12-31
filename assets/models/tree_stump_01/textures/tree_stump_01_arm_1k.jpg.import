@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://deqypius6kar5"
 path.s3tc="res://.godot/imported/tree_stump_01_arm_1k.jpg-5134b03a38715290b73c9da7c83070f0.s3tc.ctex"
+path.etc2="res://.godot/imported/tree_stump_01_arm_1k.jpg-5134b03a38715290b73c9da7c83070f0.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/tree_stump_01/textures/tree_stump_01_arm_1k.jpg"
-dest_files=["res://.godot/imported/tree_stump_01_arm_1k.jpg-5134b03a38715290b73c9da7c83070f0.s3tc.ctex"]
+dest_files=["res://.godot/imported/tree_stump_01_arm_1k.jpg-5134b03a38715290b73c9da7c83070f0.s3tc.ctex", "res://.godot/imported/tree_stump_01_arm_1k.jpg-5134b03a38715290b73c9da7c83070f0.etc2.ctex"]
 
 [params]
 

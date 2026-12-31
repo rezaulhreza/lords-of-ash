@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cbge2yxx6cooh"
 path.s3tc="res://.godot/imported/weathered_planks_arm.jpg-f4f035535445f0d612bda550be1fb852.s3tc.ctex"
+path.etc2="res://.godot/imported/weathered_planks_arm.jpg-f4f035535445f0d612bda550be1fb852.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/tex/weathered_planks_arm.jpg"
-dest_files=["res://.godot/imported/weathered_planks_arm.jpg-f4f035535445f0d612bda550be1fb852.s3tc.ctex"]
+dest_files=["res://.godot/imported/weathered_planks_arm.jpg-f4f035535445f0d612bda550be1fb852.s3tc.ctex", "res://.godot/imported/weathered_planks_arm.jpg-f4f035535445f0d612bda550be1fb852.etc2.ctex"]
 
 [params]
 

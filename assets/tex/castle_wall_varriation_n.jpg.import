@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bir78opdy2nc4"
 path.s3tc="res://.godot/imported/castle_wall_varriation_n.jpg-402151fdfb17ac40ae334417a30708ea.s3tc.ctex"
+path.etc2="res://.godot/imported/castle_wall_varriation_n.jpg-402151fdfb17ac40ae334417a30708ea.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/tex/castle_wall_varriation_n.jpg"
-dest_files=["res://.godot/imported/castle_wall_varriation_n.jpg-402151fdfb17ac40ae334417a30708ea.s3tc.ctex"]
+dest_files=["res://.godot/imported/castle_wall_varriation_n.jpg-402151fdfb17ac40ae334417a30708ea.s3tc.ctex", "res://.godot/imported/castle_wall_varriation_n.jpg-402151fdfb17ac40ae334417a30708ea.etc2.ctex"]
 
 [params]
 

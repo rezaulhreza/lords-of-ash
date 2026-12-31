@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bek25tms8mbbx"
 path.s3tc="res://.godot/imported/rock_face_02_arm_1k.jpg-c73dd68795e8c4135abb08bafa0027d4.s3tc.ctex"
+path.etc2="res://.godot/imported/rock_face_02_arm_1k.jpg-c73dd68795e8c4135abb08bafa0027d4.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/rock_face_02/textures/rock_face_02_arm_1k.jpg"
-dest_files=["res://.godot/imported/rock_face_02_arm_1k.jpg-c73dd68795e8c4135abb08bafa0027d4.s3tc.ctex"]
+dest_files=["res://.godot/imported/rock_face_02_arm_1k.jpg-c73dd68795e8c4135abb08bafa0027d4.s3tc.ctex", "res://.godot/imported/rock_face_02_arm_1k.jpg-c73dd68795e8c4135abb08bafa0027d4.etc2.ctex"]
 
 [params]
 
