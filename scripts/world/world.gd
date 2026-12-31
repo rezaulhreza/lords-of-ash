@@ -34,13 +34,13 @@ var maren: Things.Maren
 var pillars: Array = []
 var dying := false
 const ZONES := {   # fog density, fog colour, ambient colour, ambient energy, volumetric, rain, reverb, room, mood, ambience, exposure
-	"crypt": {name="The Forgotten Crypt", fog=0.010, fc=Color(0.020, 0.024, 0.030), amb=Color(0.30, 0.36, 0.46), ae=0.55, vol=0.022, rain=0.0, rv=0.34, room=0.85, mood="crypt", am={"drips": 0.5, "wind_hall": 0.5}, ex=1.6},
-	"cathedral": {name="Saint Aldren's Rest", fog=0.0042, fc=Color(0.075, 0.088, 0.105), amb=Color(0.40, 0.47, 0.60), ae=0.62, vol=0.008, rain=0.25, rv=0.16, room=0.7, mood="explore", am={"wind": 0.5, "rain": 0.12}, ex=1.12},
-	"forest": {name="The Weeping Wood", fog=0.0080, fc=Color(0.080, 0.095, 0.100), amb=Color(0.38, 0.46, 0.52), ae=0.58, vol=0.013, rain=0.5, rv=0.08, room=0.5, mood="explore", am={"wind": 0.55, "rain": 0.32}, ex=1.15},
-	"village": {name="Aldren's Hollow", fog=0.0050, fc=Color(0.100, 0.086, 0.076), amb=Color(0.44, 0.44, 0.46), ae=0.55, vol=0.010, rain=0.15, rv=0.09, room=0.5, mood="village", am={"wind": 0.6, "rain": 0.1}, ex=1.12},
-	"bridge": {name="The Oathkeeper's Bridge", fog=0.0036, fc=Color(0.085, 0.092, 0.110), amb=Color(0.42, 0.48, 0.60), ae=0.60, vol=0.006, rain=0.55, rv=0.12, room=0.6, mood="", am={"wind": 0.95, "rain": 0.35}, ex=1.1},
-	"castle": {name="Castle Valdreth", fog=0.0070, fc=Color(0.040, 0.044, 0.054), amb=Color(0.34, 0.38, 0.47), ae=0.92, vol=0.013, rain=0.0, rv=0.36, room=0.92, mood="castle", am={"wind_hall": 0.75, "rain": 0.10}, ex=1.75},
-	"court": {name="The Broken Throne", fog=0.0060, fc=Color(0.070, 0.062, 0.060), amb=Color(0.38, 0.40, 0.48), ae=0.58, vol=0.014, rain=1.0, rv=0.26, room=0.95, mood="", am={"rain": 0.6, "wind_hall": 0.5}, ex=1.15}}
+	"crypt": {name="The Forgotten Crypt", fog=0.010, fc=Color(0.020, 0.024, 0.030), amb=Color(0.30, 0.36, 0.46), ae=0.75, vol=0.022, rain=0.0, rv=0.34, room=0.85, mood="crypt", am={"drips": 0.5, "wind_hall": 0.5}, ex=1.85},
+	"cathedral": {name="Saint Aldren's Rest", fog=0.0042, fc=Color(0.075, 0.088, 0.105), amb=Color(0.40, 0.47, 0.60), ae=0.78, vol=0.008, rain=0.25, rv=0.16, room=0.7, mood="explore", am={"wind": 0.5, "rain": 0.12}, ex=1.45},
+	"forest": {name="The Weeping Wood", fog=0.0080, fc=Color(0.080, 0.095, 0.100), amb=Color(0.38, 0.46, 0.52), ae=0.78, vol=0.013, rain=0.5, rv=0.08, room=0.5, mood="explore", am={"wind": 0.55, "rain": 0.32}, ex=1.5},
+	"village": {name="Aldren's Hollow", fog=0.0050, fc=Color(0.100, 0.086, 0.076), amb=Color(0.44, 0.44, 0.46), ae=0.75, vol=0.010, rain=0.15, rv=0.09, room=0.5, mood="village", am={"wind": 0.6, "rain": 0.1}, ex=1.45},
+	"bridge": {name="The Oathkeeper's Bridge", fog=0.0036, fc=Color(0.085, 0.092, 0.110), amb=Color(0.42, 0.48, 0.60), ae=0.85, vol=0.006, rain=0.55, rv=0.12, room=0.6, mood="", am={"wind": 0.95, "rain": 0.35}, ex=1.5},
+	"castle": {name="Castle Valdreth", fog=0.0070, fc=Color(0.040, 0.044, 0.054), amb=Color(0.34, 0.38, 0.47), ae=1.0, vol=0.013, rain=0.0, rv=0.36, room=0.92, mood="castle", am={"wind_hall": 0.75, "rain": 0.10}, ex=1.85},
+	"court": {name="The Broken Throne", fog=0.0060, fc=Color(0.070, 0.062, 0.060), amb=Color(0.38, 0.40, 0.48), ae=0.72, vol=0.014, rain=1.0, rv=0.26, room=0.95, mood="", am={"rain": 0.6, "wind_hall": 0.5}, ex=1.4}}
 
 func zone_at(p: Vector3) -> String:
 	if p.y < -2.2 and p.z > 18.0: return "crypt"
@@ -201,7 +201,8 @@ func _village() -> void:
 	b.group("village"); var hs := [["house_a", -17, -112, 80], ["house_ruin", 16, -110, 280], ["house_a", 19, -124, 265], ["house_ruin", -18, -127, 95], ["house_a", -13, -140, 30], ["house_ruin", 12, -139, 330], ["house_a", 24, -138, 300]]
 	for q in hs: b.piece(q[0], Vector3(q[1], land.h(q[1], q[2]) - 0.15, q[2]), q[3], 1.15, "village")
 	_shrine("hollow", "Aldren's Hollow", Vector3(-6.5, land.h(-6.5, -105), -105), 60)
-	b.piece("well", Vector3(2.5, land.h(2.5, -119), -119), 20, 1.0, "village"); b.piece("cart", Vector3(-8, land.h(-8, -122), -122), 210); b.piece("cart", Vector3(9, land.h(9, -130), -130), 60)
+	b.piece("well", Vector3(2.5, land.h(2.5, -119), -119), 20, 1.0, "village"); for r in [0.0, 45.0]: b.box(Vector3(2.5, land.h(2.5, -119) + 1.2, -119), Vector3(1.75, 2.4, 1.75), r)   # solid core: the shaft must not swallow anyone
+	b.piece("cart", Vector3(-8, land.h(-8, -122), -122), 210); b.piece("cart", Vector3(9, land.h(9, -130), -130), 60)
 	for q in [[-24, -119, 90], [-24, -115, 90], [-8.5, -132, 10], [-4.2, -133, 5], [8, -115, 60], [23, -117, 80], [5, -146, 0], [-5, -146, 0], [9.3, -146.4, 8], [-9.3, -146.4, -8]]: b.piece("fence", Vector3(q[0], land.h(q[0], q[1]), q[1]), q[2], 1.0, "", true, 70)
 	for q in [[-15.6, -118.5, 0.8], [15.0, -114.6, 0.9], [-16.0, -130.5, 1.1], [13.6, -135.6, 0.7]]: b.fire(Vector3(q[0], land.h(q[0], q[1]) + 0.05, q[1]), q[2], 2.6, 14, q[2] > 1.0); b.piece("rubble_1", Vector3(q[0], land.h(q[0], q[1]) - 0.05, q[1]), q[1] * 7, 0.42, "village", false)
 	for q in [[7.0, -108.2, "barrel"], [7.8, -108.9, "barrel"], [7.2, -109.4, "crate"], [-12.6, -119, "barrel"], [-12.2, -120, "crate"], [13.6, -127.5, "crate"], [13.4, -128.7, "barrel"], [-9.6, -135.8, "barrel"], [4.6, -121.2, "crate"], [-2.8, -141.2, "barrel"], [-3.6, -141.6, "barrel"]]: Breakable.make(b.zone, q[2], b.xf(Vector3(q[0], land.h(q[0], q[1]) + 0.52, q[1]), randf() * 90), [["item", "firepot"]] if q[2] == "crate" and q[0] > 13 else [])
