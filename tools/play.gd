@@ -161,3 +161,47 @@ func s_cost() -> void:   # what each effect costs, one switched off at a time, i
 func s_kneel() -> void:   # the kneel must hold, on the title and at a sanctuary
 	await lit(); print("LOG clip ", p.rig.act_len); await snap("a"); await secs(9.0); await snap("b"); await secs(9.0); await snap("c")
 	await start(Vector3(0, 0.05, 11.6), PI); await use_near(); await secs(3.0); await snap("rest"); await secs(9.0); await snap("rest2")
+
+## Another Godot window drawing at the same time makes any number here meaningless.
+func rivals() -> bool:
+	var o := []; OS.execute("/bin/sh", ["-c", "ps -Ao command | grep -E '^(/[^ ]*/)?godot ' | grep -v -e headless -e play.tscn | grep -c ."], o); return int(o[0]) > 0
+func s_quiet() -> void:   # frame times at full laptop size, only counted while nothing else is drawing
+	await start(Vector3(0, 0.05, 11.6), PI); Engine.max_fps = 0; m.hud.hidden = true; var small := get_window().size; var t0 := Time.get_ticks_msec()
+	for q in [["forest", Vector3(0, 1.5, -60)], ["crypt", Vector3(0, -11.9, 88)], ["cathedral", Vector3(0, 0.05, 11.6)], ["castle", Vector3(0, 7.1, -245)], ["court", Vector3(0, 7.05, -300)]]:
+		p = Game.player; var at: Vector3 = q[1]; if q[0] == "forest": at = Vector3(Terrain.cx(-60.0), 1.5, -60); at.y = w.land.h(at.x, at.z) + 0.1
+		put(at, PI); await secs(1.0)
+		while Time.get_ticks_msec() - t0 < 100000:
+			while rivals() and Time.get_ticks_msec() - t0 < 100000: await secs(1.0)
+			get_window().size = Vector2i(3420, 2140); Game.ease = 1.0; await secs(1.0); var ft := []; var T := Time.get_ticks_usec(); var a := T
+			while T - a < 1500000: await get_tree().process_frame; heal(); var n := Time.get_ticks_usec(); ft.append((n - T) / 1000.0); T = n
+			await snap(q[0]); var size := get_window().size; var sc := get_viewport().scaling_3d_scale; get_window().size = small
+			if rivals(): await secs(1.0); continue
+			ft.sort(); print("LOG quiet %-9s %5.1f fps  median %4.1f ms  p95 %4.1f ms  at %s x %.2f" % [q[0], ft.size() / 1.5, ft[ft.size() / 2], ft[int(ft.size() * 0.95)], size, sc]); break
+
+func s_full() -> void:   # which full-screen step costs the most, in on/off pairs at laptop size
+	await start(Vector3(0, 0.05, 11.6), PI); Engine.max_fps = 0; var vp := get_viewport(); var env := w.env; get_window().size = Vector2i(3420, 2140); await secs(1.2); var fx: Array = m.find_children("*", "ColorRect", true, false).filter(func(c): return c.material is ShaderMaterial); print("LOG screen passes ", fx.size(), " rivals ", rivals())
+	var omnis := w.find_children("*", "OmniLight3D", true, false).filter(func(o): return o.shadow_enabled)
+	var grass := get_tree().get_nodes_in_group("grass"); var hf: Node3D = w.find_children("*", "GPUParticlesCollisionHeightField3D", true, false)[0]
+	var f := Vector3(Terrain.cx(-60.0), 0, -60); f.y = w.land.h(f.x, f.z) + 0.1; put(f, PI); await secs(1.0)
+	var trees := w.find_children("*", "MeshInstance3D", true, false).filter(func(g): return g.mesh and g.mesh.get_faces().size() > 60000 and not g is Cape) if false else []
+	while rivals(): await secs(1.0)
+	var tests := {"land": func(on: bool) -> void: w.land.visible = on, "grass": func(on: bool) -> void: for g in grass: g.visible = on, "rain": func(on: bool) -> void: w.rain.visible = on, "sun shadow": func(on: bool) -> void: w.sun.shadow_enabled = on, "fog": func(on: bool) -> void: env.volumetric_fog_enabled = on}
+	for k in tests:
+		var r := {true: [], false: []}
+		for on in [true, false, true, false]:
+			tests[k].call(on); await secs(0.3); var T := Time.get_ticks_usec(); var t0 := T
+			while Time.get_ticks_usec() - t0 < 400000: await get_tree().process_frame; heal(); var n := Time.get_ticks_usec(); r[on].append((n - T) / 1000.0); T = n
+		tests[k].call(true); for on in r: r[on].sort()
+		if rivals(): print("LOG polluted")
+		print("LOG %-20s with %4.1f  without %4.1f" % [k, r[true][r[true].size() / 2], r[false][r[false].size() / 2]])
+	print("LOG rivals ", rivals())
+func s_cape() -> void:   # the cape must survive long jumps, including real fast travel
+	await start(Vector3(0, 0.05, 11.6), PI)
+	for q in [Vector3(0, -11.9, 88), Vector3(0, 7.1, -245), Vector3(0, 6.5, -245)]:
+		p = Game.player; put(q, PI)
+		for i in 4:
+			await secs(0.4); p = Game.player; var c := p.cape; var bad := 0; for v in c.pts: if not v.is_finite(): bad += 1
+			print("LOG cape at %s nan %d visible %s tip off %s cam %.1f hp %.0f state %s" % [p.global_position.snapped(Vector3.ONE * 0.1), bad, c.is_visible_in_tree(), (c.pts[59] - p.global_position).snapped(Vector3.ONE * 0.1), m.cam.global_position.distance_to(p.global_position), p.hp, p.state])
+		await snap("cape")
+	p.bot = {dir = Vector3(0, 0, -1), sprint = true}; await secs(0.5); await snap("run"); await secs(0.4); await snap("run"); p.bot = {}; await secs(0.5); await tap("dodge"); await secs(0.25); await snap("roll"); await secs(0.8); await snap("after")
+	await tap("light"); await secs(0.25); await snap("swing"); await secs(0.8); m.cam.yaw = PI / 2; await secs(0.3); await snap("side")
