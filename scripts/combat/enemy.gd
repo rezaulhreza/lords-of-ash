@@ -258,7 +258,7 @@ func _guard_tick(dt: float) -> void:
 	if state_t > guard_t: _free(); cool = minf(cool, 0.15)
 
 func on_block(h: Dictionary) -> String:
-	poise -= h.poise * 0.85; poise_wait = 2.0; Fx.sparks(h.pos, -h.dir, 22); Snd.play3d("clang", h.pos, 1, 0.95); push_vel += h.dir * 2.6; rig.mod.flinch(h.dir, 0.3); hp -= h.dmg * 0.15
+	poise -= h.poise * 0.85; poise_wait = 2.0; Fx.sparks(h.pos, -h.dir, 26); Fx.star(h.pos, 0.6); Snd.play3d("clang", h.pos, 1, 0.95); push_vel += h.dir * 2.6; rig.mod.flinch(h.dir, 0.3); hp -= h.dmg * 0.15
 	if poise <= 0 or h.bash: poise = max_poise; guarding = false; crit_open = 1.6; set_state("stagger"); state_len = 1.5; rig.play("m/Parried", 0.06); Snd.play3d("clang", h.pos, 3, 0.6); return "block"
 	set_state("blocked"); rig.act_t = 0.12; return "block"
 

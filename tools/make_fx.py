@@ -16,6 +16,8 @@ save('smoke',.62+.38*n,np.clip(1-r,0,1)**1.1*np.clip(n*1.9-.45,0,1))
 save('soft',np.ones((N,N)),np.clip(1-r,0,1)**2)
 fl=np.clip(1-np.hypot(u*1.7,(v-.12)*1.05+.35*(m-.5)),0,1)**.8*np.clip(n*2.0-.35,0,1); save('flame',np.dstack([np.ones_like(fl),.35+.6*fl,.05+.5*fl**3]),fl)
 save('spark',np.ones((N,N)),np.clip(1-np.abs(u)*9,0,1)**1.5*np.clip(1-np.abs(v),0,1)**1.2)
+h=lambda a,b,w:np.clip(1-np.abs(a)*w*(1+3*np.abs(b)),0,1)**2*np.clip(1-np.abs(b),0,1)**1.6
+save('star',np.ones((N,N)),np.clip(h(u,v,26)+h(v,u,26)*.8+.55*h((u+v)*.7,(u-v)*1.1,30)+.45*h((u-v)*.7,(u+v)*1.25,30)+np.clip(1-r*3.2,0,1)**2*.9,0,1))
 def blot(seed,drops):
     q=np.random.default_rng(seed); a=np.zeros((N,N)); f=fbm(N,seed+9)
     a=np.maximum(a,np.clip((.30+.24*(f-.5)*2+.05*np.sin(th*7+seed)-r)*9,0,1))

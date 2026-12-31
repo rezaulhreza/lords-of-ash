@@ -323,7 +323,7 @@ func _crit(dt: float) -> void:
 # ---------------------------------------------------------------- defence
 func on_block(h: Dictionary) -> String:
 	var sh: Dictionary = Items.SHIELDS["none" if two_hand else "kite"]; var cost: float = h.poise * 0.62 * sh.stab * (1.0 - clampf((Game.data.attrs.strength - 10) * 0.012, 0.0, 0.35)); spend(cost)
-	var p: Vector3 = h.pos if h.kind == "blade" else center() + forward() * 0.5; Fx.sparks(p, forward(), 22); Fx.chips(p, forward(), 4); Snd.play3d("block", p, 1.0); Snd.play3d("clang", p, -3.0, 0.8); hp -= h.dmg * (1.0 - sh.block) * (1.0 - defence)
+	var p: Vector3 = h.pos if h.kind == "blade" else center() + forward() * 0.5; Fx.sparks(p, forward(), 26); Fx.star(p, 0.65); Fx.chips(p, forward(), 4); Snd.play3d("block", p, 1.0); Snd.play3d("clang", p, -3.0, 0.8); hp -= h.dmg * (1.0 - sh.block) * (1.0 - defence)
 	push_vel += h.dir * clampf(h.poise * 0.11, 1.5, 9.0); rig.mod.flinch(h.dir, clampf(h.poise * 0.008, 0.18, 0.7)); Game.shake(clampf(h.poise * 0.006, 0.12, 0.5)); Game.rumble(0.7, 0.6, 0.15)
 	if hp <= 0: die(h); return "block"
 	if stam <= 0.0:   # guard broken
@@ -344,7 +344,7 @@ func _parry(dt: float) -> void:
 	if state_t > 0.50: _end()
 
 func on_parry(by: Fighter, h: Dictionary) -> void:
-	var p: Vector3 = h.pos.lerp(center() + forward() * 0.6, 0.5); Fx.sparks(p, forward(), 26); Fx.sparks(p, Vector3.UP, 26); Fx.ring(p - Vector3.UP * 0.2, 1.4, 0.25, Color(1.2, 1.0, 0.7, 0.5)); Snd.play3d("parry", p, 3.0); Snd.play3d("clang", p, 2, 1.3); freeze = 0.12; Game.slowmo(0.35, 0.22); Game.shake(0.22); Game.rumble(1.0, 0.4, 0.2)
+	var p: Vector3 = h.pos.lerp(center() + forward() * 0.6, 0.5); Fx.sparks(p, forward(), 26); Fx.sparks(p, Vector3.UP, 26); Fx.star(p, 1.1); Fx.ring(p - Vector3.UP * 0.2, 1.4, 0.25, Color(1.2, 1.0, 0.7, 0.5)); Snd.play3d("parry", p, 3.0); Snd.play3d("clang", p, 2, 1.3); freeze = 0.12; Game.slowmo(0.35, 0.22); Game.shake(0.22); Game.rumble(1.0, 0.4, 0.2)
 	stam = minf(Game.max_stam(), stam + 22.0); mana = minf(Game.max_mana(), mana + 8); parry_open = false; invuln = false; set_state("busy"); state_len = 0.22; by.rig.mod.flinch(forward(), 0.6)
 
 func dodge() -> void:

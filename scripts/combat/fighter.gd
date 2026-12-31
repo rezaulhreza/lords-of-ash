@@ -257,7 +257,8 @@ func receive(h: Dictionary) -> String:
 	return "hit"
 
 func hit_fx(h: Dictionary) -> void:
-	if body_kind == "metal": Fx.sparks(h.pos, -h.dir, 10); Snd.play3d("hit_metal", h.pos, 0.0, 1.0 / sqrt(size))
+	Fx.star(h.pos, 0.55 if h.get("heavy", false) else 0.38, body_kind == "metal")
+	if body_kind == "metal": Fx.sparks(h.pos, -h.dir, 26 if h.get("heavy", false) else 18); Snd.play3d("hit_metal", h.pos, 0.0, 1.0 / sqrt(size))
 	Fx.blood(h.pos, h.dir, clampf(h.dealt / 24.0, 0.4, 2.0)); Snd.play3d("hit_flesh", h.pos, -2.0, 0.95)
 
 func on_block(_h: Dictionary) -> String: return ""

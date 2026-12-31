@@ -223,7 +223,7 @@ func _marks(dt: float) -> void:
 
 # ---------------------------------------------------------------- being hurt
 func on_block(h: Dictionary) -> String:
-	Fx.sparks(h.pos, -h.dir, 26); Snd.play3d("clang", h.pos, 3, 0.6); poise -= h.poise * 0.5; hp -= h.dmg * 0.12; rig.mod.flinch(h.dir, 0.05); set_state("blocked"); return "block"
+	Fx.sparks(h.pos, -h.dir, 26); Fx.star(h.pos, 0.8); Snd.play3d("clang", h.pos, 3, 0.6); poise -= h.poise * 0.5; hp -= h.dmg * 0.12; rig.mod.flinch(h.dir, 0.05); set_state("blocked"); return "block"
 func parried() -> void: pass
 func receive(h: Dictionary) -> String:
 	if brain != "fight" or state == "turn": return "none"

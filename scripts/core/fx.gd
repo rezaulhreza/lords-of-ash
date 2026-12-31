@@ -13,7 +13,7 @@ var trails := {}
 var clat := {}
 
 func _ready() -> void:
-	for d in [["sparks", _sparks(), 8], ["blood", _blood(), 8], ["mist", _mist(), 5], ["dust", _dust(), 10], ["chips", _chips("stone"), 6], ["splinters", _chips("wood"), 5], ["embers", _embers(), 6], ["fire", _fire(), 6], ["splash", _splash(), 4]]:
+	for d in [["sparks", _sparks(), 8], ["blood", _blood(), 8], ["mist", _mist(), 5], ["dust", _dust(), 10], ["chips", _chips("stone"), 6], ["splinters", _chips("wood"), 5], ["embers", _embers(), 6], ["fire", _fire(), 6], ["splash", _splash(), 4], ["star", _star(), 5]]:
 		var a := []
 		for i in d[2]:
 			var p: GPUParticles3D = d[1] if i == 0 else d[1].duplicate(); p.emitting = false; p.one_shot = true; add_child(p); a.append(p)
@@ -61,6 +61,8 @@ func _embers() -> GPUParticles3D:
 	var pm := _pm(80, 0.6, 3.2, 1.6, 0.5, 1.3, [Color(7, 2.6, 0.6), Color(5, 1.2, 0.15), Color(1.2, 0.12, 0, 0)], 1.2, [1, 0.9, 0.1]); pm.turbulence_enabled = true; pm.turbulence_noise_strength = 1.6; pm.turbulence_noise_scale = 3.0; return _p(30, 1.7, pm, _mat("soft", true), Vector2(0.045, 0.045), 0.85)
 func _fire() -> GPUParticles3D:
 	var pm := _pm(60, 0.8, 3.4, 2.4, 0.6, 1.5, [Color(3.4, 1.5, 0.5, 0.0), Color(3.2, 1.25, 0.35, 0.85), Color(1.6, 0.30, 0.04, 0.5), Color(0.05, 0.04, 0.04, 0)], 2.0, [0.5, 1, 1.3]); pm.angle_min = -40; pm.angle_max = 40; return _p(18, 0.7, pm, _mat("flame", true), Vector2(0.75, 0.9), 0.85)
+func _star() -> GPUParticles3D:   # one bright cross of light where two blades meet
+	var pm := _pm(0, 0, 0, 0, 0.85, 1.15, [Color(5, 4.2, 3.2, 1), Color(3, 1.7, 0.7, 0.9), Color(0.6, 0.2, 0.05, 0)], 0.0, [0.55, 1.0, 0.7]); pm.angle_max = 360; var p := _p(1, 0.11, pm, _mat("star", true), Vector2(1.6, 1.6)); p.randomness = 0.0; return p
 func _splash() -> GPUParticles3D:
 	var pm := _pm(35, 1, 3, -11, 0.4, 1.0, [Color(0.5, 0.55, 0.6, 0.5), Color(0.5, 0.55, 0.6, 0)]); return _p(12, 0.45, pm, _mat("drop", false, true, true), Vector2(0.02, 0.06), 0.95, true)
 
@@ -72,6 +74,9 @@ func burst(kind: String, pos: Vector3, dir := Vector3.UP, n := -1, scale := 1.0)
 	p.global_transform = Transform3D(Basis(x, z.cross(x), z).scaled(Vector3.ONE * scale), pos); p.restart(); p.emitting = true
 
 func sparks(p: Vector3, n: Vector3, c := 16) -> void: burst("sparks", p, n, c); flash(p, Color(1.0, 0.72, 0.38), 1.6, 3.0, 0.10)
+func star(p: Vector3, s := 0.5, metal := true) -> void:
+	var c := get_viewport().get_camera_3d(); if c: p += (c.global_position - p).normalized() * 0.25   # in front of the armour it lands on
+	burst("star", p, Vector3.UP, -1, s * (1.0 if metal else 0.6)); if metal: flash(p, Color(1.0, 0.78, 0.5), 1.8, 3.4, 0.13)
 func chips(p: Vector3, n: Vector3, c := 8) -> void: burst("chips", p, n, c)
 func dust(p: Vector3, s := 1.0, c := 14) -> void: burst("dust", p + Vector3.UP * 0.1, Vector3.UP, c, s)
 func blood(p: Vector3, dir: Vector3, amount := 1.0) -> void:
@@ -123,15 +128,15 @@ func _physics_process(dt: float) -> void:
 	for f in trails.keys():
 		var t: Dictionary = trails[f]
 		if not is_instance_valid(f): t.node.queue_free(); trails.erase(f); continue
-		if f.tracing and f.rig.weapon and not f.move.get("shield", false): t.pts.append([f.weapon_base().lerp(f.weapon_tip(), 0.35), f.weapon_tip(), 0.0])
+		if f.tracing and f.rig.weapon and not f.move.get("shield", false): t.pts.append([f.weapon_base().lerp(f.weapon_tip(), 0.55), f.weapon_tip(), 0.0])
 		if t.pts.is_empty(): continue
 		for p in t.pts: p[2] += dt
-		while not t.pts.is_empty() and t.pts[0][2] > 0.15: t.pts.pop_front()
+		while not t.pts.is_empty() and t.pts[0][2] > 0.17: t.pts.pop_front()
 		var im: ImmediateMesh = t.node.mesh; im.clear_surfaces()
 		if t.pts.size() < 3: continue
-		var hot: bool = f.fire_edge > 0.0 or f.move.get("fire", false) or f.get("molten") == true; var c := Color(2.6, 0.75, 0.12) if hot else Color(0.40, 0.43, 0.50); im.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP); var n: int = t.pts.size(); var sub := 4
+		var hot: bool = f.fire_edge > 0.0 or f.move.get("fire", false) or f.get("molten") == true; var c := Color(2.6, 0.75, 0.12) if hot else Color(0.62, 0.68, 0.80); im.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP); var n: int = t.pts.size(); var sub := 4
 		for i in n - 1:
 			for k in sub:
-				var q := float(k) / sub; var a: Array = t.pts[maxi(i - 1, 0)]; var b: Array = t.pts[i]; var d: Array = t.pts[i + 1]; var e: Array = t.pts[mini(i + 2, n - 1)]; var al := (1.0 - lerpf(b[2], d[2], q) / 0.15) * (0.42 if hot else 0.05)
+				var q := float(k) / sub; var a: Array = t.pts[maxi(i - 1, 0)]; var b: Array = t.pts[i]; var d: Array = t.pts[i + 1]; var e: Array = t.pts[mini(i + 2, n - 1)]; var al := (1.0 - lerpf(b[2], d[2], q) / 0.17) * (0.5 if hot else 0.15)
 				im.surface_set_color(Color(c, 0.0)); im.surface_add_vertex((b[0] as Vector3).cubic_interpolate(d[0], a[0], e[0], q)); im.surface_set_color(Color(c, al)); im.surface_add_vertex((b[1] as Vector3).cubic_interpolate(d[1], a[1], e[1], q))
 		im.surface_end()
