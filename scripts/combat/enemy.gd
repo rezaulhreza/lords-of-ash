@@ -116,7 +116,7 @@ func alert(at: Vector3, chain := true) -> void:
 
 func set_ai(s: String) -> void: ai = s; ai_t = 0.0; if s not in ["chase", "circle"]: drop_token()
 func take_token() -> bool:
-	for k in tokens.keys(): if not is_instance_valid(k) or k.dead or not k.fighting(): tokens.erase(k)
+	for k in tokens.keys(): if not is_instance_valid(k) or k.dead or not k.fighting() or not k.kd.has("ranged") and k.target and k.to(k.target).length() > 7.0 * k.size: tokens.erase(k)   # nobody holds a turn from across the yard
 	if tokens.has(self) or tokens.size() < (2 if kd.has("ranged") else 1 + int(tokens.size() < 2 and randf() < 0.12)): tokens[self] = true; return true
 	return false
 func drop_token() -> void: tokens.erase(self)
@@ -276,8 +276,15 @@ func _aim_tick(dt: float) -> void:
 	if aim > 1.8: remove_meta("shot"); drop_token(); cool = randf_range(1.8, 3.2) / aggr; _free()
 
 # ---------------------------------------------------------------- movement
+## Pushed against a cart or a fence for a moment: commit to going round it, one side at a time.
+var stuck := 0.0
+var detour := 0.0
+var detour_a := 1.3
 func _locomote(dt: float) -> void:
 	var w := want
+	stuck = stuck + dt if pace > 0.5 and w.length() > 0.3 and get_real_velocity().length() < pace * 0.3 else 0.0; detour -= dt
+	if stuck > 0.45: stuck = 0.0; detour = 1.5; detour_a = -detour_a
+	if detour > 0.0 and w.length() > 0.05: w = w.rotated(Vector3.UP, detour_a)
 	if w.length() > 0.05: w = _steer(w.normalized())
 	var goal := w * pace; vel_h = vel_h.move_toward(goal, dt * 13.0); var sp := vel_h.length()
 	if fighting() and pace < kd.run * 0.8 and target and flee_t <= 0: face(to(target), dt)
