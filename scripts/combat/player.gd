@@ -141,7 +141,7 @@ func _physics_process(rdt: float) -> void:
 		"crit": _crit(dt)
 		"down": _down(rdt)
 		"rise": rig.act_t += dt * 1.55; vel_h = Vector3.ZERO; invuln = state_t < 0.8; if rig.act_t > rig.act_len - 0.12: invuln = false; _end()
-		"sit": vel_h = Vector3.ZERO; rig.act_t += dt; if rig.act_name.ends_with("Loop"): rig.act_t = fmod(rig.act_t, rig.act_len)
+		"sit": vel_h = Vector3.ZERO; rig.act_t = minf(rig.act_t + dt, rig.act_len * 0.5 + 0.10 * sin(state_t * 0.9))   # the clip stands up again at its end: stay down and breathe
 		"cine": pass
 	crouch_w = move_toward(crouch_w, 1.0 if crouch and state == "free" else 0.0, dt * 5.0); rig.tree.set("parameters/cr/blend_amount", smoothstep(0, 1, crouch_w))
 	var cs: CapsuleShape3D = shape.shape; cs.height = lerpf(1.80, 1.25, crouch_w); shape.position.y = cs.height * 0.5 + 0.02
