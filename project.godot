@@ -47,6 +47,10 @@ common/physics_ticks_per_second=60
 common/physics_interpolation=false
 3d/sleep_threshold_linear=0.12
 
+[editor]
+
+import/use_multiple_threads=false
+
 [rendering]
 
 mesh_lod/lod_change/threshold_pixels=2.5
