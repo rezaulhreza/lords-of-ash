@@ -205,3 +205,9 @@ func s_cape() -> void:   # the cape must survive long jumps, including real fast
 		await snap("cape")
 	p.bot = {dir = Vector3(0, 0, -1), sprint = true}; await secs(0.5); await snap("run"); await secs(0.4); await snap("run"); p.bot = {}; await secs(0.5); await tap("dodge"); await secs(0.25); await snap("roll"); await secs(0.8); await snap("after")
 	await tap("light"); await secs(0.25); await snap("swing"); await secs(0.8); m.cam.yaw = PI / 2; await secs(0.3); await snap("side")
+func s_continue() -> void:   # the cape in the seconds after Continue, a rest and a fall
+	await secs(1.0); await lit(); await snap("title"); m.begin(true); await key(KEY_ESCAPE); await secs(2.0); Game.data.shrines.append("aldren"); Game.data.shrine = "aldren"; Game.save_game(); Game.load_game(); m.title(); await secs(1.0); await lit(); m.begin(false)
+	await secs(1.2); await lit(); await snap("cont")
+	p = Game.player
+	put(p.global_position + Vector3.UP * 3.5, p.yaw)
+	for i in 4: await secs(0.4); await snap("fall")
