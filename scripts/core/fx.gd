@@ -132,6 +132,6 @@ func _physics_process(dt: float) -> void:
 		var hot: bool = f.fire_edge > 0.0 or f.move.get("fire", false) or f.get("molten") == true; var c := Color(2.6, 0.75, 0.12) if hot else Color(0.40, 0.43, 0.50); im.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP); var n: int = t.pts.size(); var sub := 4
 		for i in n - 1:
 			for k in sub:
-				var q := float(k) / sub; var a: Array = t.pts[maxi(i - 1, 0)]; var b: Array = t.pts[i]; var d: Array = t.pts[i + 1]; var e: Array = t.pts[mini(i + 2, n - 1)]; var al := (1.0 - lerpf(b[2], d[2], q) / 0.15) * (0.42 if hot else 0.085)
+				var q := float(k) / sub; var a: Array = t.pts[maxi(i - 1, 0)]; var b: Array = t.pts[i]; var d: Array = t.pts[i + 1]; var e: Array = t.pts[mini(i + 2, n - 1)]; var al := (1.0 - lerpf(b[2], d[2], q) / 0.15) * (0.42 if hot else 0.05)
 				im.surface_set_color(Color(c, 0.0)); im.surface_add_vertex((b[0] as Vector3).cubic_interpolate(d[0], a[0], e[0], q)); im.surface_set_color(Color(c, al)); im.surface_add_vertex((b[1] as Vector3).cubic_interpolate(d[1], a[1], e[1], q))
 		im.surface_end()
