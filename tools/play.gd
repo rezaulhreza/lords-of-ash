@@ -211,3 +211,96 @@ func s_continue() -> void:   # the cape in the seconds after Continue, a rest an
 	p = Game.player
 	put(p.global_position + Vector3.UP * 3.5, p.yaw)
 	for i in 4: await secs(0.4); await snap("fall")
+
+func trek(name_: String, pts: Array) -> void:   # walk from point to point; a stop of 1.2 s with no progress is a block
+	put(pts[0] + Vector3.UP * 0.1, 0.0); await secs(0.4); var bad := 0
+	for i in range(1, pts.size()):
+		var at: Vector3 = pts[i]; var best := 1e9; var still := 0.0
+		while true:
+			var d := at - p.global_position; d.y = 0; var l := d.length(); if l < 0.5 and absf(at.y - p.global_position.y) < 1.2: break
+			if l < best - 0.05: best = l; still = 0.0
+			still += 1.0 / 60.0
+			if still > 1.2: bad += 1; print("LOG BLOCKED %s, leg %d to %s: stopped at %s, state %s, touching %s" % [name_, i, at, p.global_position, p.state, range(p.get_slide_collision_count()).map(func(k): var c := p.get_slide_collision(k); return "%s %s n %.2v at %.2v" % [c.get_collider().get_class(), str(c.get_collider().collision_layer), c.get_normal(), c.get_position()])]); put(at + Vector3.UP * 0.1, 0.0); await secs(0.4); break
+			heal(); p.bot = {dir = d.normalized()}; await get_tree().physics_frame
+		p.bot = {}
+	print("LOG %s: %s, %d legs" % [name_, "OK" if bad == 0 else "%d BLOCKED" % bad, pts.size() - 1])
+func g(x: float, z: float) -> Vector3: return Vector3(x, w.land.h(x, z), z)
+func empty(slot: int) -> void:   # the world with no enemies, no breakables and every gate open
+	Game.slot = slot; w.posts.clear(); await start(Vector3(0, -11.95, 89.6), PI); await w.populate()
+	for o in get_tree().get_nodes_in_group("breakable"): if o.global_position.z > -286: o.queue_free()
+	w.gate_main.setup(true); for o in get_tree().get_nodes_in_group("interact"): if o is Things.SwingGate: o._swing()
+
+func s_walk_a() -> void:   # crypt, its side rooms and stairs, the nave and the graveyard
+	await empty(11)
+	await trek("crypt", [Vector3(0, -12, 89.6), Vector3(0, -12, 82), Vector3(0, -12, 69), Vector3(0, -12, 46), Vector3(0, 0, 17)])
+	for x in [-2.4, 2.4]: await trek("crypt stairs at x %.1f" % x, [Vector3(x, -12, 44), Vector3(x, 0, 18), Vector3(x, -12, 44)])
+	await trek("crypt east room", [Vector3(0, -12, 69), Vector3(8, -12, 69), Vector3(12, -12, 70), Vector3(0, -12, 69)])
+	await trek("crypt west chapel", [Vector3(0, -12, 85), Vector3(-8, -12, 85), Vector3(-10, -12, 87), Vector3(0, -12, 85)])
+	await trek("nave", [Vector3(0, 0, 18), Vector3(3.2, 0, 12), Vector3(3.2, 0, 6), Vector3(0, 0, 0), Vector3(0, 0, -9), g(0, -15)])
+	await trek("nave back wall", [Vector3(0, 0, 18), Vector3(-7.6, 0, 19), Vector3(-7.6, 0, 36), Vector3(-3, 0, 37.5), Vector3(5, 0, 40)])
+func s_walk_d() -> void:   # down the crypt stairs in five lines
+	await empty(16)
+	for x in [0.0, -1.2, 1.2, -2.4, 2.4]: await trek("crypt stairs down at x %.1f" % x, [Vector3(x, 0, 18), Vector3(x, -12, 44)])
+func s_walk_b() -> void:   # forest, clearing, village and both bridges
+	await empty(12); var f := []; for i in 21: var z := -15.0 - i * 4.0; f.append(g(Terrain.cx(z), z))
+	await trek("forest", f + [g(0, -100), g(-2, -108)])
+	await trek("hidden clearing", [g(Terrain.cx(-38), -38), g(18, -38), g(26, -39), g(33, -40)])
+	await trek("village", [g(-2, -108), g(-2, -119), g(-1, -130), g(0, -140), g(0, -148), Vector3(0, 4, -157)])
+	await trek("bridge", [Vector3(0, 4, -157), Vector3(0, 4, -178), Vector3(0, 4, -197), Vector3(0, 4, -203), Vector3(6, 4, -214)])
+	await trek("second bridge", [g(-12, -148), g(-20, -152), Vector3(-20, 4, -158), Vector3(-20, 4, -178), Vector3(-20, 4, -202), Vector3(-20, 4, -217), Vector3(-20, 4, -225)])
+func s_walk_c() -> void:   # plaza, castle, chapel, the stair to the king and his court
+	await empty(13)
+	await trek("castle", [Vector3(0, 4, -203), Vector3(0, 4, -216), Vector3(0, 4, -223), Vector3(0, 4, -240), Vector3(0, 4, -264), Vector3(0, 7, -275), Vector3(0, 7, -283)])
+	for x in [-2.4, 2.4]: await trek("castle stair at x %.1f" % x, [Vector3(x, 4, -264), Vector3(x, 7, -275), Vector3(x, 4, -264)])
+	await trek("chapel and postern", [Vector3(0, 4, -240.4), Vector3(-10, 4, -240.4), Vector3(-20, 4, -242), Vector3(-20, 4, -232), Vector3(-20, 4, -224), Vector3(-20, 4, -216)])
+	await trek("court", [Vector3(0, 7, -289), Vector3(0, 7, -300), Vector3(0, 7, -318)])
+
+func s_arms() -> void:   # both arms in every movement, for each way of holding a weapon, from the front and the side
+	Game.slot = 14; w.posts.clear(); get_window().size = Vector2i(560, 640); await start(Vector3(0, 0.05, 6.0), PI); m.hud.hidden = true; m.cam.cine = true; m.cam.cam.fov = 40
+	for kit in [["longsword", "none"], ["longsword", "kite"], ["greatsword", "none"]]:
+		if kit[0] not in Game.data.weapons: Game.data.weapons.append(kit[0])
+		Game.data.weapon = kit[0]; Game.data.shield = kit[1]; p.refit(); await secs(0.6)
+		for q in [["idle", 0.0, {}], ["walk", 0.45, {}], ["run", 1.0, {}], ["sprint", 1.0, {sprint = true}], ["block", 0.0, {block = true}], ["guardwalk", 0.6, {block = true}], ["crouch", 0.6, {crouch = true}]]:
+			put(Vector3(0, 0.05, 36.0), PI); await secs(0.35); var t := 0.0; var shot := 0
+			while t < 1.7:
+				p.bot = {dir = Vector3(0, 0, -1) * float(q[1])}; p.bot.merge(q[2]); if q[0] == "crouch" and t > 0.1: p.bot.crouch = false
+				var side := shot % 2 == 1; var c := p.global_position + Vector3.UP * 1.05; m.cam.global_position = c + (Vector3(-3.6, 0.2, -0.6) if side else Vector3(1.0, 0.25, -3.6)); m.cam.look_at(c)
+				await get_tree().physics_frame; t += 1.0 / 60.0
+				if t > 1.0 + shot * 0.17 and shot < 4: await snap("%s_%s_%s" % [kit[0].left(5), kit[1], q[0]]); shot += 1
+			if q[0] == "crouch": p.crouch = false
+			p.bot = {}
+
+func s_dry() -> void:
+	for b in ["Music", "Ambience"]: AudioServer.set_bus_mute(AudioServer.get_bus_index(b), true)   # the duel with nothing but the fight itself
+	await s_duel()
+func s_duel() -> void:   # swings in the air, hits, a heavy, a block and a parry, close up; run it with --write-movie to check the sound as well
+	Game.slot = 15; w.posts.clear(); get_window().size = Vector2i(960, 600); await start(Vector3(0, 0.05, 6.0), PI); m.hud.hidden = true; put(Vector3(0, 0.05, 3.0), PI); await secs(0.5)
+	var e := Enemy.spawn(w, "soldier", Vector3(0, 0.1, -3.4), 0.0, "duel", []); w.foes.append(e); e.hp = 900; e.max_hp = 900; e.asleep = true; m.cam.cine = true; m.cam.cam.fov = 46; var t := 0.0; var was := ""; var acts := [[0.3, "light"], [0.9, "light"], [2.0, "heavy"], [4.0, "light"], [4.6, "light"], [5.2, "light"], [6.6, "heavy"], [8.2, "light"], [8.8, "light"]]
+	while t < 17.0:
+		var d := e.global_position - p.global_position; d.y = 0; heal(); e.poise = 200; p.bot = {}
+		if t > 3.2 and d.length() > 1.55: p.bot.dir = d.normalized() * 0.6
+		if t > 3.2: p.lock = e
+		if t > 9.6: e.asleep = false; p.bot = {block = t < 13.0}; if t > 13.0 and e.tracing and p.state == "free": p.start_parry()
+		for a in acts: if t >= a[0] and t < a[0] + 0.05: p.bot[a[1]] = true
+		var mid := p.global_position.lerp(e.global_position, 0.5 if t > 3.2 else 0.15) + Vector3.UP * 1.15; m.cam.global_position = mid + Vector3(3.1, 0.35, 0.9); m.cam.look_at(mid)
+		if p.state != was: was = p.state; print("LOG t %.2f %s hp %.0f" % [t, was, e.hp])
+		await get_tree().physics_frame; t += 1.0 / 60.0
+
+func s_stairs() -> void:   # what the player sees on the stairs, at the bridge end and in the two-handed stances
+	await empty(17); get_window().size = Vector2i(960, 600); m.hud.hidden = true
+	put(Vector3(0, -11.9, 43), PI); await secs(0.3); var t := 0.0; var n := 0
+	while p.global_position.z > 18.0 and t < 9.0:
+		p.bot = {dir = Vector3(0, 0, -1)}; await get_tree().physics_frame; t += 1.0 / 60.0
+		if t > 0.55 + n * 0.75: n += 1; await snap("up")
+	m.cam.cine = true; m.cam.cam.fov = 45; put(Vector3(0, -8, 33.4), PI); await secs(0.6)
+	for i in 4:
+		var c := p.global_position + Vector3.UP * 0.7; m.cam.global_position = c + Vector3(2.3, 0.5, -0.9); m.cam.look_at(c); p.bot = {dir = Vector3(0, 0, -0.5)} if i > 0 else {}; await secs(0.05 if i == 0 else 0.21); await snap("feet")
+	p.bot = {}; m.cam.cine = false; put(Vector3(0, 4.1, -188), PI); await secs(0.8); await snap("bridge"); put(Vector3(-20, 4.1, -189), PI); await secs(0.8); await snap("postern"); m.cam.cine = true
+	for kit in ["longsword", "greatsword"]:
+		if kit not in Game.data.weapons: Game.data.weapons.append(kit)
+		Game.data.weapon = kit; Game.data.shield = "none"; p.refit(); put(Vector3(0, 0.05, 6.0), PI); await secs(0.4)
+		for a in [{block = true}, {light = true}]:
+			p.bot = a; await secs(0.7 if a.has("block") else 0.05); if a.has("light"): p.bot = {}
+			for i in 4:
+				var c := p.global_position + Vector3.UP * 1.05; m.cam.global_position = c + (Vector3(1.0, 0.25, -3.6) if i % 2 == 0 else Vector3(-3.6, 0.2, -0.6)); m.cam.look_at(c); await get_tree().physics_frame; await snap(kit.left(5) + "_" + a.keys()[0]); await secs(0.10)
+			p.bot = {}; await secs(1.0)
