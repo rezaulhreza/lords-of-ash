@@ -29,10 +29,15 @@ func film(n: int, gap: float, label := "") -> void:
 	for i in n: await secs(gap); await snap(label)
 func heal() -> void: if immortal and is_instance_valid(p) and not p.dead: p.hp = p.max_hp; p.stam = 100
 
-func s_title() -> void:
-	await secs(0.6); await snap("title"); var hud: Hud = m.hud
-	for g in ["settings", "controls"]: hud.menus.open(g); await secs(0.5); await snap(g)
-	hud.menus.open("title"); m.set_meta("narrate", 1); m.begin(true); await secs(3.6); await snap("narration"); Input.action_press("menu"); await secs(0.1); Input.action_release("menu"); await secs(2.4); await snap("wake"); await secs(4.5); await snap("hud")
+func lit() -> void:
+	while m.hud.black.color.a > 0.04: await get_tree().process_frame
+func key(k: int) -> void:
+	for on in [true, false]: var e := InputEventKey.new(); e.keycode = k; e.physical_keycode = k; e.pressed = on; Input.parse_input_event(e); await secs(0.08)
+func s_title() -> void:   # title, options, narration, skip, waking, then save and continue from the title
+	await secs(1.5); await lit(); await snap("title"); var hud: Hud = m.hud
+	for g in ["settings", "controls"]: hud.menus.open(g); await secs(0.6); await snap(g)
+	hud.menus.open("title"); m.set_meta("narrate", 1); m.begin(true); await secs(3.6); await snap("narration"); await key(KEY_ESCAPE); await secs(1.6); await lit(); await snap("wake"); await secs(3.0); await snap("hud")
+	Game.data.shrines.append("aldren"); Game.data.shrine = "aldren"; Game.data.ash = 77; Game.save_game(); Game.new_data(); print("LOG load ", Game.load_game(), " ash ", Game.data.ash); m.title(); await secs(2.0); await lit(); await snap("title2"); m.begin(false); await secs(2.0); await lit(); await snap("continued"); print("LOG at ", p.global_position, " playing ", Game.playing)
 func s_menus() -> void:
 	await start(Vector3(0, 0.05, 11.6), PI); var hud: Hud = m.hud; Game.data.zones = ["crypt", "cathedral", "forest"]; await snap("hud")
 	for g in ["gear", "stats", "map"]: hud.menus.open(g); await secs(0.5); await snap(g)
@@ -57,7 +62,9 @@ func s_vorgan() -> void:
 	await start(Vector3(0, 7.05, -300.0), PI); w.enter_court(p); await secs(3.0); var v: Vorgan = w.vorgan; v.skipping = true; await secs(1.2); await bot_fight(v, 22.0, 1.6); v.hp = v.max_hp * 0.57; await bot_fight(v, 26.0, 1.5)
 	print("LOG vorgan phase %d hp %.0f" % [v.phase, v.hp])
 func s_end() -> void:
-	await start(Vector3(0, 7.05, -300.0), PI); w.enter_court(p); await secs(3.0); var v: Vorgan = w.vorgan; v.skipping = true; await secs(1.2); v.hp = v.max_hp * 0.55; v._begin_turn(); await film(5, 1.0, "turn"); await bot_fight(v, 3.0, 1.5); v.hp = 1; await bot_fight(v, 25.0, 6.0); await film(14, 1.2, "end")
+	await start(Vector3(0, 7.05, -300.0), PI); w.enter_court(p); await secs(3.0); var v: Vorgan = w.vorgan; v.skipping = true; await secs(1.2); v.hp = v.max_hp * 0.55; v._begin_turn(); await film(5, 1.0, "turn"); await bot_fight(v, 3.0, 1.5); v.hp = 1; await bot_fight(v, 25.0, 6.0); await film(9, 1.6, "end")
+	for i in 3: await use_near(); await secs(1.2)
+	await snap("loot"); Game.data.weapon = "tyrant_hammer" if Game.data.weapons.has("tyrant_hammer") else Game.data.weapon
 	print("LOG flags ", Game.data.flags.keys(), " weapons ", Game.data.weapons, " ash ", Game.data.ash)
 
 func s_throne() -> void:
@@ -106,12 +113,12 @@ func s_things2() -> void:
 
 func s_group() -> void:   # a real group fight in the village, then criticals, spell and fire pot
 	await start(Vector3(0, 1.2, -108.0), PI); Game.data.spell = true; Game.give("item", "firepot", 3); var t := 0.0; var g := 0.0
-	while t < 34.0:
+	while t < 20.0:
 		await get_tree().physics_frame; t += 1.0 / 60.0; g += 1.0 / 60.0; heal(); p.mana = 60; var best: Enemy; var bd := 99.0
 		for e in w.foes: if is_instance_valid(e) and not e.dead and e.global_position.distance_to(p.global_position) < bd: bd = e.global_position.distance_to(p.global_position); best = e
 		if not best: break
 		p.lock = best if bd < 14 else null; var d := best.global_position - p.global_position; d.y = 0; p.bot = {dir = d.normalized() if bd > 1.8 else Vector3.ZERO, light = bd < 2.4 and fmod(t, 0.66) < 0.1, magic = bd > 7 and fmod(t, 3.0) < 0.05, skill = bd < 2.5 and fmod(t, 5.0) < 0.05, dodge = fmod(t, 6.3) < 0.05}
-		if g > 1.7: g = 0; await snap()
+		if g > 1.3: g = 0; await snap(); print("LOG %.0f %s ai %s %s aware %.1f d %.1f cool %.1f tok %d sees %s" % [t, best.who, best.ai, best.state, best.aware, bd, best.cool, Enemy.tokens.size(), best.sees])
 	p.bot = {}; print("LOG alive ", w.foes.filter(func(e): return is_instance_valid(e) and not e.dead).size())
 
 func s_corpse() -> void:   # ragdolls and get-ups seen from the side
@@ -121,3 +128,17 @@ func s_corpse() -> void:   # ragdolls and get-ups seen from the side
 		for k in 6:
 			var h := p.rig.bone_pos("Hips"); m.cam.global_position = h + Vector3(2.6, 1.0, 0.8); m.cam.look_at(h); m.cam.cam.fov = 55; await secs(0.05); await snap("s%d" % i); await secs(0.45)
 		await secs(0.4); heal(); i += 1
+
+func s_perf() -> void:   # frame times at the default settings and the full laptop resolution
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	for i in 4:   # the drawn size follows the window a few frames late
+		await secs(0.4); var now := get_viewport().get_texture().get_size(); if absf(now.x - 2560.0) < 8: break
+		get_window().size = Vector2i(Vector2(get_window().size) * Vector2(2560.0, 1600.0) / now)
+	await start(Vector3(0, 0.05, 11.6), PI); Engine.max_fps = 0; var vp := get_viewport().get_viewport_rid(); RenderingServer.viewport_set_measure_render_time(vp, true)
+	print("LOG size %s scale %.2f shadows %d fog %s" % [get_viewport().get_texture().get_size(), Game.settings.scale, Game.settings.shadows, Game.settings.fog])
+	for q in [["crypt", Vector3(0, -11.9, 88), PI], ["cathedral", Vector3(0, 0.05, 11.6), PI], ["forest", Vector3(0, 1.5, -60), PI], ["village", Vector3(0, 1.2, -108), PI], ["bridge", Vector3(0, 1.5, -165), PI], ["castle", Vector3(0, 7.1, -245), PI], ["court", Vector3(0, 7.05, -300), PI]]:
+		var at: Vector3 = q[1]; var h := w.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3.UP * 5, at - Vector3.UP * 12, 1)); if h and q[0] != "crypt": at.y = h.position.y + 0.05
+		put(at, q[2]); await secs(1.2); var ft := []; var cpu := []; var phys := []; var T := Time.get_ticks_usec(); var t0 := T
+		while Time.get_ticks_usec() - t0 < 2500000:
+			await get_tree().process_frame; var n := Time.get_ticks_usec(); ft.append((n - T) / 1000.0); T = n; cpu.append(RenderingServer.viewport_get_measured_render_time_cpu(vp)); phys.append(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000)
+		var c := ft.size(); ft.sort(); cpu.sort(); phys.sort(); print("LOG %-9s avg %5.1f fps  frame ms best10%% %5.1f median %5.1f p95 %5.1f  render-cpu %4.1f  physics best %4.1f median %4.1f  draws %d  tris %dk" % [q[0], c / 2.5, ft[c / 10], ft[c / 2], ft[int(c * 0.95)], cpu[c / 10], phys[c / 10], phys[c / 2], Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1000]); await snap(q[0])
