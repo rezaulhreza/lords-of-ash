@@ -18,6 +18,8 @@ var ground_n := [Vector3.UP, Vector3.UP]
 var hip_drop := 0.0
 var off_grip: Array = []   # [node, y_min, y_max]: haft segment the left hand holds
 var off_grip_w := 0.0
+var ease := 0.0           # raised while a pose is known to hold the haft with both hands
+var reach := 0.0          # how far the left hand has closed on the haft; it lets go when the haft swings out of comfortable reach
 var ragdoll: Ragdoll
 var blend_pose: Array[Transform3D] = []
 var blend_w := 0.0
@@ -105,7 +107,12 @@ func _grip(s: Skeleton3D) -> void:
 	var a: Vector3 = wt * Vector3(0, off_grip[1], 0); var b: Vector3 = wt * Vector3(0, off_grip[2], 0); var hg := s.get_bone_global_pose(ids.LeftHand); var rest := s.get_bone_global_rest(ids.LeftHand)
 	var palm := rest.affine_inverse() * Vector3(0.808, rest.origin.y - 0.030, rest.origin.z); var p := hg * palm
 	var t := clampf((p - a).dot(b - a) / (b - a).length_squared(), 0.0, 1.0); var q := a.lerp(b, t)
-	ik(s, ids.LeftUpperArm, ids.LeftLowerArm, ids.LeftHand, hg.origin + (q - p), off_grip_w, Vector3(0, -1, -0.5))
+	# measured from the chest: forward of it is easy, across the body needs more room, beside or behind it is impossible
+	var ch := s.get_bone_global_pose(ids.UpperChest); var turn := ch.basis.orthonormalized() * s.get_bone_global_rest(ids.UpperChest).basis.orthonormalized().inverse(); var d := q - ch.origin; var ahead := d.dot(turn.z); var left := d.dot(turn.x)
+	var far := q.distance_to(s.get_bone_global_pose(ids.LeftUpperArm).origin)
+	var ok := smoothstep(0.10 - ease, 0.24 - ease, ahead + 0.35 * minf(0.0, left)) * (1.0 - smoothstep(0.62, 0.74, far))
+	reach = move_toward(reach, ok, dt * 6.0); var w2 := off_grip_w * smoothstep(0.0, 1.0, reach); if w2 < 0.01: return
+	ik(s, ids.LeftUpperArm, ids.LeftLowerArm, ids.LeftHand, hg.origin + (q - p), w2, Vector3(0, -1, -0.5))
 
 func capture() -> void:
 	blend_pose.clear()

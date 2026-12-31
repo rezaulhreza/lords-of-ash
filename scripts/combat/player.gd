@@ -58,7 +58,7 @@ func refit(full := false) -> void:
 	two_hand = Game.data.shield == "none" or weapon.stance == "heavy"
 	if shield_node and is_instance_valid(shield_node): shield_node.get_parent().queue_free(); shield_node = null; rig.offhand = null
 	if not two_hand: shield_node = Items.kite(); rig.equip_shield(shield_node)
-	elif weapon.stance == "light": rig.mod.off_grip = [rig.weapon, -0.12, -0.10]; rig.mod.off_grip_w = 1.0; weapon.dmg *= 1.16; weapon.poise *= 1.2
+	elif weapon.stance == "light": rig.set_stance("heavy"); rig.mod.off_grip = [rig.weapon, -0.12, -0.10]; rig.mod.off_grip_w = 1.0; weapon.dmg *= 1.16; weapon.poise *= 1.2
 	var ar: Dictionary = Items.ARMOUR[Game.data.armour]; defence = ar.def; fire_def = ar.fire; max_poise = ar.poise; poise = max_poise; rig.wear(ar.theme)
 	max_hp = Game.max_hp()
 	if full: hp = max_hp; stam = Game.max_stam(); mana = Game.max_mana()
@@ -166,7 +166,7 @@ func spend(n: float) -> void: stam -= n; stam_wait = 0.55 if stam > 0 else 1.05;
 
 func _free(dt: float) -> void:
 	rig.mod.feet_on = is_on_floor() and vel_h.length() < 5.2
-	guarding = held("block") and is_on_floor() and stam > -10.0; rig.guard_goal = 1.0 if guarding and not two_hand else 0.0
+	guarding = held("block") and is_on_floor() and stam > -10.0; rig.mod.ease = 0.22 if guarding else 0.0; rig.guard_goal = 1.0 if guarding and not two_hand else 0.0
 	if guarding: crouch = false
 	if guarding and two_hand and rig.act_goal <= 0.0: rig.play("m/GuardParry", 0.14, 0.12)
 	if guarding and two_hand: rig.act_t = 0.14
