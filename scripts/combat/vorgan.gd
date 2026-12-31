@@ -43,9 +43,10 @@ func seat() -> void:
 	brain = "sleep"; global_position = Vector3(0, 7.93, -330.05); yaw = 0.0; rig.rotation.y = 0.0; set_state("cine"); rig.play("u/Sitting_Idle", 0.001); rig.mod.feet_on = false; rig.mod.off_grip_w = 0.0; rig.weapon.visible = false; rig.mod.lean_goal = Vector3(0.30, 0, 0); rig.mod.look_goal = Vector2(0, 0.55); collision_layer = 0; rig.inst("molten", 0.0)
 	prop_hammer = Items.model("tyrant_hammer", "vorgan"); get_parent().add_child(prop_hammer); prop_hammer.scale = Vector3.ONE * 2.75; prop_hammer.global_position = Vector3(3.6, 7.0 + 1.42 * 2.75 + 0.05, -328.4); prop_hammer.rotation = Vector3(PI, 0.3, 0.10)
 ## The hammer hangs from one hand and its head scrapes along the floor behind him.
+var drag_y := 1.0
 func _drag_pose() -> void:
 	if not has_meta("dragging") or not is_instance_valid(rig.weapon): return
-	var h := rig.bone_pos("RightHand"); var L: float = (weapon.y1 + 0.25) * 2.75; var drop := h.y - global_position.y - 0.55; var back := -forward() * sqrt(maxf(0.1, L * L - drop * drop)) - Vector3(0.7, 0, 0); var y := (back + Vector3.DOWN * drop).normalized(); var x := y.cross(Vector3.UP).normalized(); var bs := Basis(x, y, x.cross(y)).scaled(Vector3.ONE * 2.75)
+	drag_y = lerpf(drag_y, 1.0 if global_position.z < -325.4 else 0.0, 0.10); var h := rig.bone_pos("RightHand"); var L: float = (weapon.y1 + 0.25) * 2.75; var drop := h.y - global_position.y - 0.55 - drag_y; var back := -forward() * sqrt(maxf(0.1, L * L - drop * drop)) - Vector3(0.7, 0, 0); var y := (back + Vector3.DOWN * drop).normalized(); var x := y.cross(Vector3.UP).normalized(); var bs := Basis(x, y, x.cross(y)).scaled(Vector3.ONE * 2.75)
 	rig.weapon.top_level = true; rig.weapon.global_transform = Transform3D(bs, h + y * 0.25 * 2.75)
 func _process(dt: float) -> void: super._process(dt); _drag_pose()
 func _undrag() -> void:
@@ -73,7 +74,7 @@ func intro(p: Player) -> void:
 		if T < 5.0: _shot(c, Vector3(1.9, 8.1, -286.4 - T * 1.15), Vector3(0, 9.6 - T * 0.02, -331), 46)
 		elif T < 9.2: var k := (T - 5.0) / 4.2; _shot(c, Vector3(2.5 - k * 0.7, 8.9 + k * 0.5, -323.6 - k * 1.0), head.call() + Vector3(0, -0.15, 0), 36)
 		elif T < 12.6: var k := (T - 9.2) / 3.4; _shot(c, Vector3(-4.6 + k, 7.7, -321.0 + k * 1.4), Vector3(0, 9.4 + 1.6 * smoothstep(0, 1, k), -329.5), 58)
-		elif T < 16.6: var h := weapon_tip(); var k := (T - 12.6) / 4.0; _shot(c, Vector3(h.x + 3.6 - k * 1.2, 7.55 + k * 0.4, h.z + 2.6), Vector3(lerpf(h.x, global_position.x, k), lerpf(7.7, 9.8, k), lerpf(h.z, global_position.z, k)), 50)
+		elif T < 16.6: var h := weapon_tip(); var k := (T - 12.6) / 4.0; var kk := smoothstep(0.25, 0.95, k); _shot(c, Vector3(-6.4 + k * 0.6, 7.5 + k * 0.7, global_position.z - 1.6 + k * 5.6), Vector3(lerpf(h.x, 0.0, kk), lerpf(7.7, 9.9, kk), lerpf(h.z, global_position.z, kk)), 50)
 		else: var k := (T - 16.6) / 4.4; _shot(c, Vector3(-2.6 + k * 1.4, 7.8 + k * 0.4, global_position.z + 10.5 - k * 1.5), global_position + Vector3(0, 3.1, 0), 52)
 		if once.call("eyes", 6.2): create_tween().tween_property(eyes, "light_energy", 3.2, 1.6); create_tween().tween_method(func(v): rig.inst("molten", v), 0.0, 0.16, 2.0); Snd.play3d("growl", head.call(), 5, 0.45)
 		if T > 5.8: rig.mod.look_goal = Vector2(0, -0.12); rig.mod.lean_goal = Vector3(0.05 if T < 9.4 else 0.0, 0, 0)
@@ -96,7 +97,7 @@ func _take_hammer() -> void:
 	rig.weapon.visible = true; rig.mod.off_grip_w = 0.0
 func _walk_drag(dt: float) -> void:
 	rig.loco = rig.loco.lerp(Vector2(0, 0.42), dt * 3); rig.loco_rate = 0.55; global_position.z += 1.9 * dt; velocity = Vector3(0, 0, 1.9); rig.mod.twist = lerpf(rig.mod.twist, -0.35, dt * 2); rig.mod.lean_goal = Vector3(0.12, 0, -0.10); step_phase += 1.9 * dt; if step_phase > 1.9: step_phase = 0; on_step(2.4)
-	var h := weapon_tip(); if Engine.get_physics_frames() % 4 == 0: Fx.sparks(Vector3(h.x, 7.05, h.z), Vector3(0.2, 0.6, -1), 12)
+	var h := weapon_tip(); if Engine.get_physics_frames() % 4 == 0: Fx.sparks(Vector3(h.x, 7.05 + drag_y * 0.9, h.z), Vector3(0.2, 0.6, -1), 12)
 
 func _begin() -> void:
 	_undrag(); _take_hammer(); if has_meta("drag") and is_instance_valid(get_meta("drag")): get_meta("drag").queue_free()
