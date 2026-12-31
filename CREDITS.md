@@ -10,6 +10,7 @@ Everything below was made by other people. Thank you.
 | Base body, skeleton and general animations | [Quaternius, Universal Animation Library](https://quaternius.com), taken from the [glTF copy by J-Ponzo](https://github.com/J-Ponzo/gltf-universal-animation-library) | CC0 |
 | Melee animations | [Cat Prisbrey, Godot 4 Modular Souls-like Template](https://github.com/catprisbrey/Cats-Godot4-Modular-Souls-like-Template) | Unlicense |
 | Orchestral instrument samples used to render the score | [VSCO 2 Community Edition](https://versilian-studios.com/vsco-community/) | CC0 |
+| Steel recordings inside the sword sounds | [StarNinjas, 20 Sword Sound Effects](https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes) | CC0 |
 | Cinzel | Natanael Gama and The Cinzel Project Authors | SIL Open Font License 1.1 |
 | EB Garamond | Georg Duffner, Octavio Pardo and The EB Garamond Project Authors | SIL Open Font License 1.1 |
 | Spoken lines | Synthetic voices from [Kokoro](https://github.com/hexgrad/kokoro), run locally | Apache 2.0 |

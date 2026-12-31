@@ -181,7 +181,7 @@ func step_move(dt: float) -> bool:
 	return b >= move.get("end", rig.act_len)
 
 func on_swing() -> void:
-	Snd.play3d("whoosh_heavy" if weapon.get("stance", "") == "heavy" or move.get("heavy", false) else "whoosh", rig.weapon.global_position if rig.weapon else center(), -4.0, 1.0 / sqrt(size))
+	Snd.play3d("whoosh_heavy" if weapon.get("stance", "") == "heavy" or move.get("heavy", false) else "whoosh", rig.weapon.global_position if rig.weapon else center(), 0.0, 1.0 / sqrt(size))
 	Fx.trail_start(self)
 func end_trail() -> void: pass
 func on_slam() -> void:

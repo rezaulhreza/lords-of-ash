@@ -2,8 +2,8 @@ extends Node
 ## Spatial sound, surface footsteps, voice lines with subtitles, ambience beds and layered adaptive music.
 
 const SETS := {   # name: [file prefix or list, db, pitch, pitch spread]
-	"whoosh": ["swish", -3, 1.0, 0.10], "whoosh_heavy": ["swoosh", 0, 0.78, 0.08], "clang": ["clang", 0, 1.0, 0.10], "block": ["hit_blunt", 2, 0.85, 0.08], "hit_metal": ["hit_metal", 1, 1.0, 0.08], "hit_flesh": ["hit_wet", 1, 0.95, 0.10], "hit_blunt": ["hit_blunt", 0, 1.0, 0.1],
-	"step": ["step", -9, 1.0, 0.09], "shuffle": ["shuffle", -10, 1.0, 0.1], "cloth": ["cloth", -9, 1.0, 0.1], "cork": ["cork", -3, 1.0, 0.05], "slosh": ["slosh", -4, 1.0, 0.08], "click": ["click", -8, 1.0, 0.05], "clack": ["clack", -4, 1.0, 0.1], "creak": ["creak", -3, 0.9, 0.1], "ratchet": ["ratchet", 0, 0.9, 0.05], "hurt": ["voice_hurt", -4, 0.88, 0.05], "wood": ["clack", 3, 0.6, 0.12], "bash": ["hit_blunt", 3, 0.72, 0.05]}
+	"whoosh": ["cut", 0, 1.0, 0.07], "whoosh_heavy": ["cleave", 1, 1.0, 0.06], "clang": ["steel", 0, 1.0, 0.06], "block": ["shield", 1, 1.0, 0.06], "hit_metal": ["armour", 2, 1.0, 0.06], "hit_flesh": ["flesh", 2, 1.0, 0.08], "hit_blunt": ["shield", 0, 1.0, 0.08],
+	"step": ["step", -9, 1.0, 0.09], "shuffle": ["shuffle", -10, 1.0, 0.1], "cloth": ["cloth", -9, 1.0, 0.1], "cork": ["cork", -3, 1.0, 0.05], "slosh": ["slosh", -4, 1.0, 0.08], "click": ["click", -8, 1.0, 0.05], "clack": ["clack", -4, 1.0, 0.1], "creak": ["creak", -3, 0.9, 0.1], "ratchet": ["ratchet", 0, 0.9, 0.05], "hurt": ["voice_hurt", -4, 0.88, 0.05], "wood": ["clack", 3, 0.6, 0.12], "bash": ["shield", 3, 0.80, 0.05]}
 var cache := {}
 var pool: Array[AudioStreamPlayer3D] = []
 var flat: Array[AudioStreamPlayer] = []
