@@ -53,6 +53,8 @@ func _physics_process(dt: float) -> void:
 	var cs := []; var gt := rig.skel.global_transform
 	for q in caps: cs.append([gt * rig.pose(q[0]).origin, gt * rig.pose(q[1]).origin, q[2] * rig.size])
 	var gy0 := rig.global_position.y + 0.03
+	# an upright body keeps the cloth behind the spine, or a long drop can leave it trapped in front
+	var up := g.basis.y.y > 0.5; var fwd := Vector3(g.basis.z.x, 0, g.basis.z.z).normalized(); var top := g.origin.dot(fwd) - 0.06 * rig.size; var low: float = (gt * rig.pose("Hips").origin).dot(fwd) - 0.02 * rig.size
 	for it in 3:
 		for q in con:
 			var a: int = q[0]; var b: int = q[1]; var d := pts[b] - pts[a]; var l := d.length(); if l < 0.0001: continue
@@ -63,6 +65,7 @@ func _physics_process(dt: float) -> void:
 		var p := pts[k]
 		for q in cs:
 			var n := Geometry3D.get_closest_point_to_segment(p, q[0], q[1]); var d := p - n; var l := d.length(); if l < q[2] and l > 0.001: p = n + d / l * q[2]
+		if up: var over := p.dot(fwd) - lerpf(top, low, minf(1.0, k / W / 4.0)); if over > 0.0: p -= fwd * over * 0.35
 		if p.y < gy0: p.y = gy0; old[k] = old[k].lerp(p, 0.5)
 		pts[k] = p
 	_draw_mesh()
