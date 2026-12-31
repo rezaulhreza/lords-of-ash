@@ -268,7 +268,7 @@ def helm_tyrant(P,o):
 def rags(P,B,o):
     """Torn tunic hanging from the waist, ragged at the hem."""
     lo=o.get('rag_z',.62); W=lambda p:(lambda q,s:{H:q,('DEF-thigh.L' if p.x>0 else 'DEF-thigh.R'):(1-q)*s,('DEF-thigh.R' if p.x>0 else 'DEF-thigh.L'):(1-q)*(1-s)})(lerp(.1,1,(p.z-lo)/.36),lerp(.5,1,abs(p.x)/.08))
-    random.seed(o.get('seed',1)); jag=[random.random()**2*.20 for _ in range(60)]
+    random.seed(o.get('seed',1)); jag=[random.random()**2*(.03 if o.get('smooth_hem') else .20) for _ in range(60)]
     G=fit(B['hip'],(0,.01,lo),(0,.01,1.08),FR,14,60,-180,180,lambda t,a:.014+.05*(1-t)+.012*(1-t)*math.sin(math.radians(a)*7+1),lambda a:jag[int((a+180)/6)%60]*1.6,1,minr=.115,sm=2); sheet(P,G,.003,'cloth',W,closed=True,wear_edge=1)
     G=fit(B['torso'],(0,0,1.03),(0,0,1.47),FR,14,44,-180,180,lambda t,a:.010+.004*math.sin(a*.12+t*9),0,lambda a:lerp(.80,.97,abs(abs(w180(a))-90)/50),minr=.08,sm=3); sheet(P,G,.003,'cloth',torso_w,closed=True)
 def tabard(P,B,o):
@@ -299,6 +299,7 @@ SPEC={
  'knight':dict(parts='mail sleeve cuirass fauld belt gorget pauldron arm leg helm_knight',eyes=0,plume=1,haute=0,hide=('DEF-head','DEF-neck'),body_skin='leather',body_cloth='mail',skirt=.70),
  'soldier':dict(parts='mail sleeve cuirass belt gorget arm leg helm_kettle coif rags',rim='plate',gaunt=1,couter=0,rerebrace=0,poleyn=1,cuisse=0,sabaton=0,gauntlet=0,sleeve=.95,rag_z=.60,skirt=.74,ragged=1,body_cloth='cloth',seed=3),
  'thrall':dict(parts='rags hood belt',gaunt=1.5,rag_z=.50,body_cloth='cloth',seed=9,pouch=0),
+ 'maren':dict(parts='rags hood sleeve belt',gaunt=.35,rag_z=.13,smooth_hem=1,sleeve=.97,mail_m='cloth',body_cloth='cloth',seed=4,pouch=1),
  'crossbow':dict(parts='mail sleeve belt gorget arm leg helm_kettle rags coif',rim='plate',gaunt=1,couter=1,rerebrace=0,poleyn=0,cuisse=0,sabaton=0,gauntlet=0,sleeve=.7,rag_z=.55,body_cloth='cloth',seed=5,ragged=1),
  'executioner':dict(parts='mail sleeve cuirass fauld belt gorget pauldron arm leg helm_exec tabard',bulk=.020,rim='iron',plate='iron',pauldron=1.22,p_lames=5,spikes=0,eyes=1,hide=('DEF-head','DEF-neck'),body_skin='leather',body_cloth='mail',skirt=.60,tasset=1.2),
  'castellan':dict(parts='mail sleeve cuirass fauld belt gorget pauldron arm leg tabard',bulk=.028,rim='gold',plate='plate',pauldron=1.32,p_lames=5,haute=.7,hide=('DEF-head','DEF-neck','DEF-jaw','DEF-eye'),body_skin='leather',body_cloth='mail',skirt=.58,tasset=1.35,ridge=.6),
