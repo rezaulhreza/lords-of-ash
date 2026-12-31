@@ -130,15 +130,30 @@ func s_corpse() -> void:   # ragdolls and get-ups seen from the side
 		await secs(0.4); heal(); i += 1
 
 func s_perf() -> void:   # frame times at the default settings and the full laptop resolution
-	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
-	for i in 4:   # the drawn size follows the window a few frames late
-		await secs(0.4); var now := get_viewport().get_texture().get_size(); if absf(now.x - 2560.0) < 8: break
-		get_window().size = Vector2i(Vector2(get_window().size) * Vector2(2560.0, 1600.0) / now)
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN); await secs(2.0)   # the way it is played
 	await start(Vector3(0, 0.05, 11.6), PI); Engine.max_fps = 0; var vp := get_viewport().get_viewport_rid(); RenderingServer.viewport_set_measure_render_time(vp, true)
-	print("LOG size %s scale %.2f shadows %d fog %s" % [get_viewport().get_texture().get_size(), Game.settings.scale, Game.settings.shadows, Game.settings.fog])
+	print("LOG texture %s scale %.2f shadows %d fog %s" % [get_viewport().get_texture().get_size(), Game.settings.scale, Game.settings.shadows, Game.settings.fog]); print("LOG drawn %s x %.2f" % [DisplayServer.window_get_size(), get_viewport().scaling_3d_scale])
 	for q in [["crypt", Vector3(0, -11.9, 88), PI], ["cathedral", Vector3(0, 0.05, 11.6), PI], ["forest", Vector3(0, 1.5, -60), PI], ["village", Vector3(0, 1.2, -108), PI], ["bridge", Vector3(0, 1.5, -165), PI], ["castle", Vector3(0, 7.1, -245), PI], ["court", Vector3(0, 7.05, -300), PI]]:
 		var at: Vector3 = q[1]; var h := w.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3.UP * 5, at - Vector3.UP * 12, 1)); if h and q[0] != "crypt": at.y = h.position.y + 0.05
 		put(at, q[2]); await secs(1.2); var ft := []; var cpu := []; var phys := []; var T := Time.get_ticks_usec(); var t0 := T
 		while Time.get_ticks_usec() - t0 < 2500000:
-			await get_tree().process_frame; var n := Time.get_ticks_usec(); ft.append((n - T) / 1000.0); T = n; cpu.append(RenderingServer.viewport_get_measured_render_time_cpu(vp)); phys.append(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000)
+			await get_tree().process_frame; heal(); var n := Time.get_ticks_usec(); ft.append((n - T) / 1000.0); T = n; cpu.append(RenderingServer.viewport_get_measured_render_time_cpu(vp)); phys.append(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000)
 		var c := ft.size(); ft.sort(); cpu.sort(); phys.sort(); print("LOG %-9s avg %5.1f fps  frame ms best10%% %5.1f median %5.1f p95 %5.1f  render-cpu %4.1f  physics best %4.1f median %4.1f  draws %d  tris %dk" % [q[0], c / 2.5, ft[c / 10], ft[c / 2], ft[int(c * 0.95)], cpu[c / 10], phys[c / 10], phys[c / 2], Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1000]); await snap(q[0])
+
+func s_cost() -> void:   # what each effect costs, one switched off at a time, in full screen
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN); await secs(2.0); await start(Vector3(0, 0.05, 11.6), PI); Engine.max_fps = 0; var vp := get_viewport(); var env := w.env; var omnis := w.find_children("*", "OmniLight3D", true, false)
+	var tests := {
+		"scale .5": func(on: bool) -> void: vp.scaling_3d_scale = 0.67 if on else 0.42,
+		"fog": func(on: bool) -> void: env.volumetric_fog_enabled = on, "ssao": func(on: bool) -> void: env.ssao_enabled = on, "glow": func(on: bool) -> void: env.glow_enabled = on,
+		"sun shadow": func(on: bool) -> void: w.sun.shadow_enabled = on, "lamp shadows": func(on: bool) -> void: for o in omnis: if is_instance_valid(o): if not on: o.set_meta("s", o.shadow_enabled); o.shadow_enabled = on and o.get_meta("s", false),
+		"lamps": func(on: bool) -> void: for o in omnis: if is_instance_valid(o): o.light_cull_mask = 0xFFFFF if on else 0, "hero+fill": func(on: bool) -> void: w.hero.visible = on; w.fill.visible = on, "rain+ash": func(on: bool) -> void: w.rain.visible = on; w.ash.visible = on}
+	for q in [["crypt", Vector3(0, -11.9, 88)], ["cathedral", Vector3(0, 0.05, 11.6)], ["castle", Vector3(0, 7.1, -245)]]:
+		put(q[1], PI); await secs(1.5); var line := "LOG %s " % q[0]
+		for k in tests:   # on, off, on, off: neighbours share the same load from other programs
+			var r := {true: [], false: []}
+			for on in [true, false, true, false, true, false]:
+				tests[k].call(on); await secs(0.12); var T := Time.get_ticks_usec(); var t0 := T
+				while Time.get_ticks_usec() - t0 < 260000: await get_tree().process_frame; heal(); var n := Time.get_ticks_usec(); r[on].append((n - T) / 1000.0); T = n
+			tests[k].call(true); for on in r: r[on].sort()
+			var a: float = r[true][r[true].size() / 3]; var b: float = r[false][r[false].size() / 3]; line += " | %s %.1f of %.1f" % [k, a - b, a]
+		print(line)
