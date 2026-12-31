@@ -112,11 +112,23 @@ func integrate(dt: float) -> void:
 	velocity.x = vel_h.x + push_vel.x; velocity.z = vel_h.z + push_vel.z
 	if is_on_floor(): velocity.y = maxf(velocity.y, -1.0) if velocity.y <= 0 else velocity.y
 	else: velocity.y -= GRAV * dt
-	move_and_slide()
+	var was := global_position; move_and_slide(); _step_up(was, dt); rig.position.y = move_toward(rig.position.y, 0.0, dt * maxf(1.2, absf(rig.position.y) * 14.0))
 	for i in get_slide_collision_count():
 		var c := get_slide_collision(i); var o := c.get_collider()
 		if o is RigidBody3D and not o.freeze: o.apply_impulse(-c.get_normal() * minf(o.mass, 60.0) * 0.12 * size * maxf(1.0, vel_h.length() * 0.35), c.get_position() - o.global_position)
 	rig.rotation.y = yaw
+
+## Walks over a low edge that would stop the body dead. The visible body follows a moment later, so it rises instead of jumping.
+const STEP := 0.36
+func _step_up(was: Vector3, dt: float) -> void:
+	if not is_on_wall() or not is_on_floor() or vel_h.length() < 0.6: return
+	var gone := global_position - was; gone.y = 0; if gone.length() > vel_h.length() * dt * 0.6: return
+	var f := vel_h.normalized(); var up := Vector3.UP * STEP * maxf(1.0, size); var c := KinematicCollision3D.new(); var t := global_transform
+	if test_move(t, f * 0.1, c) and not c.get_collider() is StaticBody3D or test_move(t, up): return
+	t.origin += up; if test_move(t, f * 0.18): return
+	t.origin += f * 0.18; if not test_move(t, -up, c) or c.get_normal().y < 0.7 or not c.get_collider() is StaticBody3D: return
+	var y := t.origin.y + c.get_travel().y - global_position.y; if y < 0.02: return
+	global_position = t.origin + c.get_travel(); rig.position.y -= y
 
 func animate(dt: float) -> void:
 	_pose_shield(dt); rig.advance(dt); rag.track(maxf(dt, 0.001))
