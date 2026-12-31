@@ -34,6 +34,7 @@ var offhand: Node3D
 var hand_r: BoneAttachment3D
 var hand_l: BoneAttachment3D
 var meshes: Array[MeshInstance3D] = []
+var worn := ""
 
 static func _load_libs() -> void:
 	if not libs.is_empty(): return
@@ -61,6 +62,14 @@ func setup(who: String, p_size := 1.0, p_stance := "light") -> Rig:
 	hand_r = BoneAttachment3D.new(); skel.add_child(hand_r); hand_r.bone_name = "RightHand"
 	hand_l = BoneAttachment3D.new(); skel.add_child(hand_l); hand_l.bone_name = "LeftHand"
 	return self
+
+## Swaps the visible body for another character's armour. Every character shares this skeleton, so skins bind directly.
+func wear(who: String) -> void:
+	if worn == who or worn == "" and who == theme: return
+	worn = who; for m in meshes: m.queue_free()
+	meshes.clear(); var o: Node3D = load("res://assets/char/built/%s.glb" % who).instantiate()
+	for m: MeshInstance3D in o.find_children("*", "MeshInstance3D", true, false): m.get_parent().remove_child(m); m.owner = null; skel.add_child(m); m.skeleton = NodePath(".."); meshes.append(m); m.layers = 2; Mats.dress_mesh(m, who)
+	o.free()
 
 func _anim(n: String, back := false) -> AnimationNodeAnimation:
 	var a := AnimationNodeAnimation.new(); a.animation = n
@@ -102,7 +111,7 @@ func _build_tree() -> void:
 	tree.set("parameters/st/blend_amount", 1.0 if stance == "heavy" else 0.0)
 
 func _crouch() -> AnimationNodeBlendSpace1D:
-	var s := AnimationNodeBlendSpace1D.new(); s.min_space = 0; s.max_space = 1; s.add_blend_point(_anim("u/Crouch_Idle_Loop"), 0.0, -1, "p15"); s.add_blend_point(_anim("u/Crouch_Fwd_Loop"), 1.0, -1, "p16"); return s
+	var s := AnimationNodeBlendSpace1D.new(); s.min_space = 0; s.max_space = 1; s.add_blend_point(_anim("u/Crouch_Idle"), 0.0, -1, "p15"); s.add_blend_point(_anim("u/Crouch_Fwd"), 1.0, -1, "p16"); return s
 
 func set_stance(s: String) -> void:
 	stance = s; tree.set("parameters/st/blend_amount", 1.0 if s == "heavy" else 0.0)
@@ -144,7 +153,7 @@ func root_delta(n: String, a: float, b: float) -> Vector3:
 ## Puts a weapon in the fist. Weapon models have the grip at the origin and the blade along +Y, edge along X.
 func equip(node: Node3D, left := false, tilt := 0.0, grip_y := 0.0) -> void:
 	var at := hand_l if left else hand_r; var old := offhand if left else weapon
-	if old: old.queue_free()
+	if old and is_instance_valid(old) and (not left or old.get_parent() == hand_l): old.queue_free()
 	at.add_child(node)
 	var s := 1.0 if left else -1.0; var b := Basis(Vector3(s, 0, 0), Vector3(0, sin(tilt), cos(tilt)), Vector3(s, 0, 0).cross(Vector3(0, sin(tilt), cos(tilt))))
 	var rest := skel.get_bone_global_rest(skel.find_bone("LeftHand" if left else "RightHand"))

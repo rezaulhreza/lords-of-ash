@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled;
-uniform vec3 base_col : source_color = vec3(0.030, 0.036, 0.016);
-uniform vec3 tip_col : source_color = vec3(0.20, 0.19, 0.085);
+uniform vec3 base_col : source_color = vec3(0.085, 0.095, 0.045);
+uniform vec3 tip_col : source_color = vec3(0.42, 0.39, 0.20);
 global uniform vec2 wind;
 global uniform vec3 player_pos;
 varying float h;
@@ -18,5 +18,5 @@ void vertex() {
 }
 void fragment() {
 	vec3 c = mix(base_col, mix(tip_col, tip_col * vec3(0.55, 0.75, 0.45), v), h);
-	ALBEDO = c * mix(0.7, 1.2, v); ROUGHNESS = 0.8; SPECULAR = 0.15; BACKLIGHT = c * 0.5; AO = mix(0.35, 1.0, h); AO_LIGHT_AFFECT = 0.5;
+	ALBEDO = c * mix(0.7, 1.2, v); ROUGHNESS = 0.8; SPECULAR = 0.15; BACKLIGHT = c * 0.7; AO = mix(0.55, 1.0, h); AO_LIGHT_AFFECT = 0.5;
 }

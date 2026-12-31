@@ -46,11 +46,11 @@ func get_mat(slot: String, theme := "") -> Material:
 		"wood": return worn("wood", {tex="weathered_planks", tint=Color(0.21, 0.165, 0.125), detail=0.95, metallic=0.0, rough=0.85, uv_scale=0.8, normal_depth=1.2, wear_tint=Color(0.3, 0.24, 0.18), grime_amount=0.8})
 		"clay": return worn("clay", {tex="worn_mossy_plasterwall", tint=Color(0.33, 0.17, 0.10), detail=0.8, metallic=0.0, rough=0.8, uv_scale=2.0, wear_tint=Color(0.45, 0.28, 0.18)})
 		"iron":
-			if theme == "vorgan": return worn("iron_v", {tint=Color(0.105, 0.108, 0.118), detail=0.55, rough=0.40, uv_scale=1.4, normal_depth=0.9, wear_tint=Color(0.46, 0.47, 0.50), rust=0.10, grime_amount=0.55})
+			if theme == "vorgan": return worn("iron_v", {grime=Color(0.02, 0.018, 0.017), tint=Color(0.125, 0.128, 0.140), detail=0.55, rough=0.40, uv_scale=1.4, normal_depth=0.9, wear_tint=Color(0.46, 0.47, 0.50), rust=0.07, grime_amount=0.45})
 			if theme == "executioner": return worn("iron_e", {tint=Color(0.075, 0.075, 0.082), detail=0.5, rough=0.36, uv_scale=1.8, wear_tint=Color(0.42, 0.43, 0.46), rust=0.05})
 			return worn("iron", {tex="rusty_metal_04", tint=Color(0.17, 0.16, 0.16), detail=0.6, rough=0.55, uv_scale=1.2, wear_tint=Color(0.42, 0.41, 0.40), rust=0.35})
 		"plate":
-			if theme in ["soldier", "crossbow", "thrall"]: return worn("plate_r", {tex="rusty_metal_04", tint=Color(0.30, 0.28, 0.26), detail=0.6, rough=0.55, uv_scale=1.6, rust=0.62, grime_amount=0.9, wear_tint=Color(0.5, 0.47, 0.44)})
+			if theme in ["soldier", "crossbow", "thrall"]: return worn("plate_r", {tex="rusty_metal_04", tint=Color(0.30, 0.28, 0.26), detail=0.6, rough=0.55, uv_scale=1.6, rust=0.26, grime_amount=0.8, wear_tint=Color(0.5, 0.47, 0.44)})
 			if theme == "castellan": return worn("plate_c", {tint=Color(0.27, 0.28, 0.32), detail=0.45, rough=0.36, uv_scale=2.0, rust=0.15, wear_tint=Color(0.75, 0.75, 0.78)})
 			return worn("plate", {tint=Color(0.44, 0.45, 0.48), detail=0.42, rough=0.33, uv_scale=2.2, normal_depth=0.55, rust=0.06, grime_amount=0.62, wear_tint=Color(0.86, 0.86, 0.88)})
 		"trim": return worn("trim", {tint=Color(0.50, 0.36, 0.15), detail=0.3, rough=0.36, wear_tint=Color(0.86, 0.68, 0.36), grime_amount=0.8})
@@ -63,6 +63,7 @@ func get_mat(slot: String, theme := "") -> Material:
 				"soldier": c = Color(0.095, 0.075, 0.058)
 				"crossbow": c = Color(0.062, 0.070, 0.060)
 				"thrall": c = Color(0.070, 0.060, 0.054)
+				"maren": c = Color(0.060, 0.078, 0.115)
 				"executioner": c = Color(0.085, 0.010, 0.012)
 				"castellan": c = Color(0.022, 0.034, 0.075)
 			return worn("cloth_" + theme, {tex="denim_fabric_05", tint=c, detail=0.8, metallic=0.0, rough=0.95, uv_scale=2.4, normal_depth=1.0, wear_tint=c * 1.6, backlight=0.35, grime_amount=0.75})
@@ -93,4 +94,6 @@ func dress(root: Node, theme := "") -> void:
 
 func dress_mesh(mi: MeshInstance3D, theme := "") -> void:
 	for i in mi.mesh.get_surface_count():
-		var s := mi.mesh.surface_get_material(i); mi.set_surface_override_material(i, get_mat(s.resource_name if s else "stone", theme))
+		var s := mi.mesh.surface_get_material(i)
+		if s and s.resource_name.begins_with("kite"): continue
+		mi.set_surface_override_material(i, get_mat(s.resource_name if s else "stone", theme))
