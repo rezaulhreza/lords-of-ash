@@ -36,7 +36,7 @@ func _ready() -> void:
 func pin(i: int, g: Transform3D) -> Vector3:
 	var k := float(i) / (W - 1) - 0.5; return g * Vector3(-k * width * rig.size * 1.05, 0.05 * rig.size - absf(k) * 0.05, (-0.155 + absf(k) * 0.10) * rig.size)
 func _anchor() -> Transform3D:
-	var b := rig.skel.get_bone_global_pose(rig.mod.ids.UpperChest); var n := rig.skel.get_bone_global_pose(rig.mod.ids.Neck).origin; var g := rig.skel.global_transform; var bs := g.basis.orthonormalized() * (b.basis * rig.skel.get_bone_global_rest(rig.mod.ids.UpperChest).basis.inverse()).orthonormalized(); return Transform3D(bs, g * n)
+	var b := rig.pose("UpperChest"); var n := rig.pose("Neck").origin; var g := rig.skel.global_transform; var bs := g.basis.orthonormalized() * (b.basis * rig.skel.get_bone_global_rest(rig.mod.ids.UpperChest).basis.inverse()).orthonormalized(); return Transform3D(bs, g * n)
 func reset() -> void:
 	var g := _anchor()
 	for j in H:
@@ -51,7 +51,7 @@ func _physics_process(dt: float) -> void:
 		var p := pts[k]; var v := (p - old[k]) * 0.965; var gust := sin(t * 3.1 + p.x * 2.0 + k * 0.31) * 0.6; old[k] = p; pts[k] = p + v.limit_length(0.35 * rig.size) + (Vector3(0, gy, 0) + wnd * (0.7 + gust)) * dt * dt
 	for i in W: pts[i] = pin(i, g); old[i] = pts[i]
 	var cs := []; var gt := rig.skel.global_transform
-	for q in caps: cs.append([gt * rig.skel.get_bone_global_pose(rig.mod.ids[q[0]]).origin, gt * rig.skel.get_bone_global_pose(rig.mod.ids[q[1]]).origin, q[2] * rig.size])
+	for q in caps: cs.append([gt * rig.pose(q[0]).origin, gt * rig.pose(q[1]).origin, q[2] * rig.size])
 	var gy0 := rig.global_position.y + 0.03
 	for it in 3:
 		for q in con:

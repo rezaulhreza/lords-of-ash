@@ -9,5 +9,5 @@ void fragment(){
 	vec3 w=texture(weave,UV*vec2(2.0,5.0)).rgb; float l=dot(w,vec3(.33));
 	vec3 c=tint*(.55+l*1.6); c=mix(c,vec3(.022,.018,.015),smoothstep(.45,1.0,UV.y+n*.4)*.8);
 	NORMAL=FRONT_FACING?NORMAL:-NORMAL; NORMAL_MAP=texture(weave_n,UV*vec2(2.0,5.0)).rgb; NORMAL_MAP_DEPTH=.8;
-	ALBEDO=c*(1.0-.35*wetness); ROUGHNESS=mix(.95,.6,wetness); SPECULAR=.25; BACKLIGHT=tint*.35;
+	ALBEDO=c*(1.0-.35*wetness); ROUGHNESS=mix(.95,.6,wetness); SPECULAR=.25; BACKLIGHT=tint*.10;
 }

@@ -43,7 +43,13 @@ func rot_model(b: int, q: Quaternion) -> void:
 func aa(v: Vector3) -> Quaternion:
 	var l := v.length(); return Quaternion(v / l, l) if l > 0.0005 else Quaternion.IDENTITY
 
+## The pose as drawn. Outside this callback the skeleton only reports the raw animation, so anything that follows the body reads this copy.
+const KEEP := ["Hips", "Chest", "UpperChest", "Neck", "Head", "LeftUpperLeg", "LeftLowerLeg", "LeftFoot", "RightUpperLeg", "RightLowerLeg", "RightFoot", "LeftUpperArm", "RightUpperArm", "LeftHand", "RightHand", "LeftLowerArm"]
+var live := {}
 func _process_modification_with_delta(_d: float) -> void:
+	_modify(); for b in KEEP: live[b] = rig.skel.get_bone_global_pose(ids[b])
+
+func _modify() -> void:
 	var s := rig.skel
 	for b in bone_scale: s.set_bone_pose_scale(ids[b], bone_scale[b])
 	if ragdoll and ragdoll.active:

@@ -169,7 +169,8 @@ func equip_shield(node: Node3D, face_offset := 0.075) -> void:
 	node.transform = rest.affine_inverse() * Transform3D(Basis(Vector3(0, 0, -1), Vector3(-1, 0, 0), Vector3(0, 1, 0)) , Vector3(0.63, rest.origin.y + face_offset, rest.origin.z))
 
 func bone_pos(n: String) -> Vector3:
-	return skel.global_transform * skel.get_bone_global_pose(skel.find_bone(n)).origin
+	return skel.global_transform * pose(n).origin
+func pose(n: String) -> Transform3D: return mod.live[n] if mod.live.has(n) else skel.get_bone_global_pose(mod.ids[n])
 
 func inst(p: String, v: Variant) -> void:
 	for m in meshes: m.set_instance_shader_parameter(p, v)
