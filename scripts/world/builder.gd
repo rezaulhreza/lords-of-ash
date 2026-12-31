@@ -23,8 +23,19 @@ func xf(p: Vector3, yaw := 0.0, s: Variant = 1.0) -> Transform3D:
 
 func piece(n: String, p: Vector3, yaw := 0.0, s: Variant = 1.0, theme := "", solid := true, far := 0.0) -> MeshInstance3D:
 	var m := MeshInstance3D.new(); m.mesh = kit[n]; m.transform = xf(p, yaw, s); zone.add_child(m); Mats.dress_mesh(m, theme); if far > 0: m.visibility_range_end = far; m.visibility_range_end_margin = 4.0
-	if solid: collide(n, kit[n], m.transform)
+	if solid:
+		var b := collide(n, kit[n], m.transform)
+		if n == "stairs": b.add_to_group("steps"); _ramp(m.transform)
 	return m
+
+## A step is taller than a body can walk over, so fighters pass through the steps and walk on this slope along their edges.
+## Feet, ragdolls and loose things still meet the real steps.
+func _ramp(t: Transform3D) -> void:
+	var b := StaticBody3D.new(); b.collision_layer = 64; b.collision_mask = 0; b.transform = t; zone.add_child(b)
+	for q in [[-3.05, 3.05, 0.0], [-3.6, -3.0, 0.95], [3.0, 3.6, 0.95]]:   # the slope, then a parapet on each side
+		var pts := PackedVector3Array(); var h: float = q[2]
+		for x in [q[0], q[1]]: pts.append_array([Vector3(x, -0.3, 0.42), Vector3(x, h, 0.42), Vector3(x, 3.0 + h, -4.62), Vector3(x, 3.0 + h, -5.04), Vector3(x, -0.3, -5.04)])
+		var c := CollisionShape3D.new(); var s := ConvexPolygonShape3D.new(); s.points = pts; c.shape = s; b.add_child(c)
 
 func collide(key: String, mesh: Mesh, t: Transform3D) -> StaticBody3D:
 	if not shapes.has(key): shapes[key] = mesh.create_trimesh_shape()

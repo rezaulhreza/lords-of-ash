@@ -59,7 +59,8 @@ var body_kind := "metal"
 func build(who: String, p_size: float, radius: float, height: float, stance := "light") -> void:
 	size = p_size; shape = CollisionShape3D.new(); var c := CapsuleShape3D.new(); c.radius = radius; c.height = height; shape.shape = c; shape.position.y = height * 0.5 + 0.02; add_child(shape)
 	rig = Rig.new(); add_child(rig); rig.setup(who, size, stance); rag = Ragdoll.new().setup(rig); add_child(rag); rig.mod.ragdoll = rag
-	collision_layer = 2 if team == 0 else 4; collision_mask = 1 | 2 | 4 | 8; floor_snap_length = 0.45; floor_max_angle = deg_to_rad(50); add_to_group("fighters"); max_slides = 5
+	collision_layer = 2 if team == 0 else 4; collision_mask = 1 | 2 | 4 | 8 | 64; floor_snap_length = 0.45; floor_max_angle = deg_to_rad(50); add_to_group("fighters"); max_slides = 5
+	for o in get_tree().get_nodes_in_group("steps"): add_collision_exception_with(o)   # they walk on the slope instead
 	# soft contact shadow: keeps feet planted where no lamp is casting one
 	var blot := Decal.new(); blot.size = Vector3(1.5, 1.2, 1.5) * size; blot.texture_albedo = _blot(); blot.albedo_mix = 0.85; blot.cull_mask = 1; blot.upper_fade = 0.6; blot.lower_fade = 0.6; blot.distance_fade_enabled = true; blot.distance_fade_begin = 18.0 * size; blot.distance_fade_length = 6.0; rig.hand_r.get_parent().add_child(blot); shade = blot; blot.top_level = true
 	for m in rig.meshes: m.layers = 2
