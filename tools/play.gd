@@ -68,3 +68,56 @@ func s_throne() -> void:
 	v.intro(p)
 	while v.cine_t < 9.4: v.cine_t += 0.05; await get_tree().physics_frame
 	await film(8, 0.95)
+
+func use_near() -> void: await secs(0.3); print("LOG near ", p.near.label if p.near else "nothing"); await tap("interact")
+func walk_to(at: Vector3, limit := 6.0) -> void:
+	var t := 0.0
+	while t < limit:
+		var d := at - p.global_position; d.y = 0; if d.length() < 0.5: break
+		p.bot = {dir = d.normalized()}; await get_tree().physics_frame; t += 1.0 / 60.0
+	p.bot = {}
+
+func s_castellan() -> void:
+	await start(Vector3(0, 4.05, -199.4), PI); await walk_to(Vector3(0, 4, -203.5)); await film(2, 0.8, "wake"); await bot_fight(w.castellan, 22.0, 2.2); w.castellan.hp = 1; await bot_fight(w.castellan, 12.0, 4.0); await film(5, 1.0, "after")
+	print("LOG castellan flag %s gate %s" % [Game.flag("castellan"), w.plaza_gate.on if "on" in w.plaza_gate else "?"])
+
+func s_death() -> void:   # die with ash, return, take it back; then rest and reload the save
+	await start(Vector3(0, 0.05, 11.6), PI); w.shrines.aldren.set_lit(true); Game.data.shrine = "aldren"; Game.data.shrines = ["aldren"]; Game.data.ash = 340; put(Vector3(0, 0.05, 3.0), PI); await secs(0.5); p.hp = 1; p.receive({by = null, dmg = 50.0, poise = 90.0, dir = Vector3(0.3, 0, 1).normalized(), pos = p.center(), part = "torso", heavy = true, kind = "blast", power = 3.0, knock = 1.0})
+	await film(4, 0.7, "fall"); await secs(5.0); p = Game.player; await snap("back"); print("LOG after death ash %d drop %s hp %.0f at %s" % [Game.data.ash, Game.data.drop, p.hp, p.global_position]); await secs(1.5)
+	await walk_to(Vector3(0, 0, 3.2), 5.0); await use_near(); await secs(1.0); await snap("ash"); print("LOG ash back %d drop %s" % [Game.data.ash, Game.data.drop])
+	put(Vector3(0, 0.05, 11.6), PI); await use_near(); await secs(1.6); await snap("rest"); m.hud.menus._leave(); await secs(0.8); await snap("rise"); Game.data.level = 7; Game.save_game(); Game.new_data(); print("LOG reload ok %s level %d ash %d" % [Game.load_game(), Game.data.level, Game.data.ash])
+
+func s_things() -> void:   # chest, lever, gate, ladder, vault, Maren, breakables
+	await start(Vector3(0, 0.05, 11.6), PI); Game.set_flag("castellan"); w.castellan.queue_free()
+	for c in get_tree().get_nodes_in_group("interact"):
+		if c is Things.Ladder: put(c.global_position + c.global_basis.z.normalized() * 0.7 + Vector3.UP * 0.1, atan2(-c.global_basis.z.x, -c.global_basis.z.z)); await use_near(); p.bot = {climb = 1.0}; await film(3, 0.8, "ladder"); await secs(3.0); p.bot = {}; await snap("top"); print("LOG ladder y %.2f state %s" % [p.global_position.y, p.state]); break
+	for c in get_tree().get_nodes_in_group("interact"):
+		if c is Things.Chest: put(c.global_position + c.global_basis.z.normalized() * 1.2 + Vector3.UP * 0.1, atan2(-c.global_basis.z.x, -c.global_basis.z.z)); await use_near(); await film(2, 1.0, "chest"); break
+func s_things2() -> void:
+	await start(Vector3(0, 0.05, 11.6), PI); Game.set_flag("castellan"); w.castellan.queue_free()
+	for c in get_tree().get_nodes_in_group("interact"):
+		if c is Things.Lever: put(c.global_position + c.global_basis.z.normalized() * 1.1 + Vector3.UP * 0.1, atan2(-c.global_basis.z.x, -c.global_basis.z.z)); await use_near(); await film(2, 0.9, "lever"); break
+	var mr := w.maren; put(mr.global_position + mr.global_basis.z.normalized() * 1.7 + Vector3.UP * 0.1, atan2(-mr.global_basis.z.x, -mr.global_basis.z.z)); m.cam.yaw = p.yaw + 0.9; await use_near(); await film(3, 1.2, "maren")
+	var n := 0
+	for o in get_tree().get_nodes_in_group("breakable"):
+		if not is_instance_valid(o) or o.global_position.z > -90: continue
+		if n == 4: break
+		if n < 4: n += 1; put(o.global_position + Vector3(0, 0.3, 1.5), PI); await secs(0.4); await tap("heavy"); await secs(0.7); await snap("break"); await secs(0.5)
+
+func s_group() -> void:   # a real group fight in the village, then criticals, spell and fire pot
+	await start(Vector3(0, 1.2, -108.0), PI); Game.data.spell = true; Game.give("item", "firepot", 3); var t := 0.0; var g := 0.0
+	while t < 34.0:
+		await get_tree().physics_frame; t += 1.0 / 60.0; g += 1.0 / 60.0; heal(); p.mana = 60; var best: Enemy; var bd := 99.0
+		for e in w.foes: if is_instance_valid(e) and not e.dead and e.global_position.distance_to(p.global_position) < bd: bd = e.global_position.distance_to(p.global_position); best = e
+		if not best: break
+		p.lock = best if bd < 14 else null; var d := best.global_position - p.global_position; d.y = 0; p.bot = {dir = d.normalized() if bd > 1.8 else Vector3.ZERO, light = bd < 2.4 and fmod(t, 0.66) < 0.1, magic = bd > 7 and fmod(t, 3.0) < 0.05, skill = bd < 2.5 and fmod(t, 5.0) < 0.05, dodge = fmod(t, 6.3) < 0.05}
+		if g > 1.7: g = 0; await snap()
+	p.bot = {}; print("LOG alive ", w.foes.filter(func(e): return is_instance_valid(e) and not e.dead).size())
+
+func s_corpse() -> void:   # ragdolls and get-ups seen from the side
+	await start(Vector3(0, 0.05, 3.0), PI); m.hud.hidden = true; m.cam.cine = true; var i := 0
+	for d in [Vector3(0.3, 0, 1), Vector3(0, 0, -1), Vector3(1, 0, 0.1)]:
+		put(Vector3(0, 0.05, 3.0), PI); p.receive({by = null, dmg = 5.0, poise = 200.0, dir = d.normalized(), pos = p.center(), part = "torso", heavy = true, kind = "blast", power = 3.0, knock = 1.0})
+		for k in 6:
+			var h := p.rig.bone_pos("Hips"); m.cam.global_position = h + Vector3(2.6, 1.0, 0.8); m.cam.look_at(h); m.cam.cam.fov = 55; await secs(0.05); await snap("s%d" % i); await secs(0.45)
+		await secs(0.4); heal(); i += 1
