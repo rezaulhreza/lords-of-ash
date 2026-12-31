@@ -2,14 +2,14 @@
 
 A dark medieval fantasy action RPG, built in Godot 4 for the Mac. This is a vertical slice: one journey from an underground crypt to the throne of **Vorgan, the Iron Tyrant**.
 
-![Vorgan rises from the broken throne](docs/vorgan.png)
+![Vorgan rises from the broken throne](docs/vorgan.jpg)
 
 You wake in a tomb below a ruined sanctuary. Above it lie a forest, a dead village, a bridge held by a headless castellan, and a castle whose king has not moved in a hundred years.
 
 | | |
 |---|---|
-| ![The sanctuary](docs/sanctuary.png) | ![The village](docs/village.png) |
-| ![The castle](docs/castle.png) | ![The second phase](docs/phase2.png) |
+| ![The sanctuary](docs/sanctuary.jpg) | ![The village](docs/village.jpg) |
+| ![The castle](docs/castle.jpg) | ![The second phase](docs/phase2.jpg) |
 
 ## What is in it
 
