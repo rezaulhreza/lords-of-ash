@@ -16,7 +16,7 @@ const LABELS := {"fwd": "Move forward", "back": "Move back", "left": "Move left"
 const PAD := {"b0": "✕", "b1": "○", "b2": "□", "b3": "△", "b6": "OPTIONS", "b7": "L3", "b8": "R3", "b9": "L1", "b10": "R1", "b11": "D-PAD ↑", "b12": "D-PAD ↓", "b13": "D-PAD ←", "b14": "D-PAD →", "b20": "TOUCHPAD", "a4+": "L2", "a5+": "R2", "a0-": "L ←", "a0+": "L →", "a1-": "L ↑", "a1+": "L ↓"}
 const ATTRS := {"vigour": ["Vigour", "Health"], "endurance": ["Endurance", "Stamina and equipment load"], "strength": ["Strength", "Damage with heavy arms, guard stability"], "agility": ["Agility", "Damage with light arms, faster recovery"], "intellect": ["Intellect", "Magic reserve and cinder damage"]}
 
-var settings := {"preset": 1, "scale": 0.67, "shadows": 1, "fog": true, "ssao": true, "vsync": true, "fps_cap": 60, "fullscreen": true, "gore": 2, "master": 0.9, "music": 0.75, "sfx": 0.9, "voice": 1.0, "sens": 1.0, "mouse": 1.0, "invert_y": false, "dead_in": 0.16, "dead_out": 0.94, "rumble": 1.0, "shake": 1.0, "cam_dist": 1.0, "fov": 62.0, "subtitles": true, "show_fps": false, "binds": {}}
+var settings := {"preset": 1, "scale": 0.0, "shadows": 1, "fog": true, "ssao": true, "vsync": true, "fps_cap": 60, "fullscreen": true, "gore": 2, "master": 0.9, "music": 0.75, "sfx": 0.9, "voice": 1.0, "sens": 1.0, "mouse": 1.0, "invert_y": false, "dead_in": 0.16, "dead_out": 0.94, "rumble": 1.0, "shake": 1.0, "cam_dist": 1.0, "fov": 62.0, "subtitles": true, "show_fps": false, "binds": {}}
 var data := {}
 var player: Node3D
 var cam: Node3D
@@ -31,6 +31,7 @@ var playing := false
 var slot := 0
 
 func _ready() -> void:
+	get_window().size_changed.connect(func() -> void: if settings.scale <= 0.0: get_viewport().scaling_3d_scale = auto_scale())   # full screen arrives a moment later
 	process_mode = PROCESS_MODE_ALWAYS; load_settings(); bind_all(); new_data(); auto = "--auto" in OS.get_cmdline_user_args()
 
 func new_data() -> void:
@@ -90,8 +91,20 @@ func save_settings() -> void:
 	var c := ConfigFile.new(); for k in settings: c.set_value("s", k, settings[k])
 	c.save("user://settings.cfg"); apply_settings()
 
+## Automatic resolution: about 1.85 million drawn pixels whatever the display, then smaller steps if frames keep arriving late.
+var ease := 1.0
+var late := 0.0
+var late_n := 0
+func auto_scale() -> float:
+	var px := DisplayServer.window_get_size(); return clampf(sqrt(1.85e6 / maxf(1.0, px.x * px.y)), 0.42, 0.77) * ease
+func watch_frames(dt: float) -> void:
+	if settings.scale > 0.0 or not playing or get_tree().paused or Engine.time_scale < 1.0 or dt > 0.25: late = 0.0; late_n = 0; return
+	late += dt; late_n += 1
+	if late < 3.0: return
+	if late / late_n > 0.0195 and ease > 0.75: ease *= 0.88; get_viewport().scaling_3d_scale = auto_scale()
+	late = 0.0; late_n = 0
 func apply_settings() -> void:
-	var vp := get_viewport(); var s: float = settings.scale
+	var vp := get_viewport(); var s: float = settings.scale if settings.scale > 0.0 else auto_scale()
 	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_METALFX_TEMPORAL if s < 0.99 and OS.has_feature("macos") else Viewport.SCALING_3D_MODE_BILINEAR; vp.scaling_3d_scale = s
 	vp.use_taa = s >= 0.99; vp.texture_mipmap_bias = -0.4 if s < 0.99 else 0.0
 	RenderingServer.directional_shadow_atlas_set_size([2048, 3072, 4096][settings.shadows], true); vp.positional_shadow_atlas_size = [1024, 2048, 4096][settings.shadows]
@@ -145,7 +158,7 @@ func _input(e: InputEvent) -> void:
 
 # ------------------------------------------------------------------ shared feedback
 func _process(dt: float) -> void:
-	var real := dt / maxf(Engine.time_scale, 0.001)
+	var real := dt / maxf(Engine.time_scale, 0.001); watch_frames(real)
 	if slow > 0.0:
 		slow -= real; Engine.time_scale = slow_scale if slow > 0.0 else 1.0
 	if playing and not get_tree().paused: data.time += dt
