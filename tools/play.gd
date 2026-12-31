@@ -157,3 +157,7 @@ func s_cost() -> void:   # what each effect costs, one switched off at a time, i
 			tests[k].call(true); for on in r: r[on].sort()
 			var a: float = r[true][r[true].size() / 3]; var b: float = r[false][r[false].size() / 3]; line += " | %s %.1f of %.1f" % [k, a - b, a]
 		print(line)
+
+func s_kneel() -> void:   # the kneel must hold, on the title and at a sanctuary
+	await lit(); print("LOG clip ", p.rig.act_len); await snap("a"); await secs(9.0); await snap("b"); await secs(9.0); await snap("c")
+	await start(Vector3(0, 0.05, 11.6), PI); await use_near(); await secs(3.0); await snap("rest"); await secs(9.0); await snap("rest2")
