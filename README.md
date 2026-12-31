@@ -40,13 +40,9 @@ The game is made for a PS5 DualSense controller. Keyboard and mouse also work, a
 | Lock on | R3 | Tab |
 | Map / menu | Touchpad / Options | M / Esc |
 
-## Play
-
-Download the Mac app from [Releases](../../releases). The app is not notarised by Apple. The first time, macOS will refuse to open it: go to System Settings, Privacy & Security, and choose Open Anyway.
-
 ## Build from source
 
-You need Godot 4.7 with its export templates.
+You need a Mac and Godot 4.7. The last command makes a Mac app and also needs the export templates.
 
 ```bash
 godot --headless --path . --import
