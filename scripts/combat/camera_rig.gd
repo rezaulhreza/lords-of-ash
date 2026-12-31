@@ -48,7 +48,7 @@ func _physics_process(dt: float) -> void:
 	var lk := target.lock; var side := Vector3.ZERO; var base: float = 3.55 * Game.settings.cam_dist; var fov: float = Game.settings.fov
 	if lk and is_instance_valid(lk):
 		var big := clampf((lk.size - 1.2) / 1.6, 0.0, 1.0); var a := lk.global_position + Vector3.UP * lk.size * lerpf(1.15, 1.25, big); var d := a - focus; var flat := Vector2(d.x, d.z).length(); var wy := atan2(d.x, d.z); var el := atan2(d.y, maxf(flat, 1.5))
-		var wp := clampf(el * lerpf(0.45, 0.62, big) - lerpf(0.24, 0.12, big), -0.7, 0.42); yaw += angle_difference(yaw, wy) * (1.0 - exp(-dt * 6.5)); pitch = lerpf(pitch, wp, 1.0 - exp(-dt * 5.0)); base += lerpf(0.0, 2.5, big) + clampf(3.0 - flat, 0.0, 1.5) * 0.25 + boss_pull; fov += 5.0 * big; side = Vector3(0.28, 0, 0)
+		var wp := clampf(el * lerpf(0.45, 0.62, big) - lerpf(0.27, 0.12, big), -0.7, 0.42); yaw += angle_difference(yaw, wy) * (1.0 - exp(-dt * 6.5)); pitch = lerpf(pitch, wp, 1.0 - exp(-dt * 5.0)); base += lerpf(0.0, 2.5, big) + clampf(3.0 - flat, 0.0, 1.5) * 0.25 + boss_pull; fov += 5.0 * big; side = Vector3(lerpf(0.62, 0.35, big), 0.10, 0)
 		if absf(s.x) > 0.75 and not flick and target.lock_wait <= 0: flick = true; target.lock_wait = 0.25; target.switch_lock(s.x)
 		elif absf(s.x) < 0.3: flick = false
 		if absf(m.x) > 0.11 and target.lock_wait <= 0: target.lock_wait = 0.45; target.switch_lock(m.x)
