@@ -80,8 +80,8 @@ func _sky() -> void:
 
 func apply_quality() -> void:
 	if not env: return
-	env.volumetric_fog_enabled = Game.settings.fog; env.ssao_enabled = Game.settings.ssao; sun.directional_shadow_max_distance = [45.0, 65.0, 95.0][Game.settings.shadows]; rain.amount_ratio = [0.5, 0.8, 1.0][Game.settings.shadows]
-	for g in get_tree().get_nodes_in_group("grass"): g.visibility_range_end = [28.0, 42.0, 58.0][Game.settings.shadows]
+	env.volumetric_fog_enabled = Game.settings.fog; env.ssao_enabled = Game.settings.ssao; var near := 0.7 if Game.settings.preset == 0 else 1.0; sun.directional_shadow_max_distance = [45.0, 65.0, 95.0][Game.settings.shadows] * near; rain.amount_ratio = [0.5, 0.8, 1.0][Game.settings.shadows]
+	for g in get_tree().get_nodes_in_group("grass"): g.visibility_range_end = [28.0, 42.0, 58.0][Game.settings.shadows] * near
 
 # ------------------------------------------------------------------ crypt
 func _crypt() -> void:

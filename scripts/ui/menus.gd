@@ -158,14 +158,18 @@ func _leave() -> void: close(); Game.world.rise()
 func _p_ending() -> void:
 	head.text = "The first throne is empty"; var l := Look.label("Four lords still sit upon the thrones of ash.\nThis chapter ends here. The valley stays open to you.", 24, Look.BONE, Look.body(true)); list.add_child(l); var s := Look.label("Time  %d min\nFallen  %d\nLevel  %d" % [int(Game.data.time / 60), Game.data.deaths, Game.data.level], 24, Look.GOLD); list.add_child(s); row("Walk the valley", close, "", true); row("Return to title", func(): Game.save_game(); Game.world.get_parent().to_title(), "", true)
 
+func _picked(k: String, n: int) -> void:   # a picture mode changes other rows, so draw the page again
+	if k == "preset": Game.use_preset(n)
+	Game.save_settings()
+	if k == "preset": open.call_deferred("settings")
 func _opt(t: String, k: String, vals: Array, names: Array) -> void:
 	var r := row(t); var i: int = 0; for j in vals.size(): if typeof(vals[j]) == typeof(Game.settings[k]) and is_equal_approx(float(vals[j]), float(Game.settings[k])): i = j
-	r.value = names[i]; r.set_meta("i", i); r.on_side = func(d: int): var n: int = wrapi(int(r.get_meta("i")) + d, 0, vals.size()); r.set_meta("i", n); Game.settings[k] = vals[n]; r.value = names[n]; Snd.play("click", -10); Game.save_settings()
+	r.value = names[i]; r.set_meta("i", i); r.on_side = func(d: int): var n: int = wrapi(int(r.get_meta("i")) + d, 0, vals.size()); r.set_meta("i", n); Game.settings[k] = vals[n]; r.value = names[n]; Snd.play("click", -10); _picked(k, n)
 	r.pressed.connect(func(): r.on_side.call(1); r.queue_redraw())
 func _slide(t: String, k: String, lo: float, hi: float, st: float) -> void:
 	var r := row(t); r.bar = inverse_lerp(lo, hi, Game.settings[k]); r.on_side = func(d: int): Game.settings[k] = clampf(snappedf(Game.settings[k] + d * st, st), lo, hi); r.bar = inverse_lerp(lo, hi, Game.settings[k]); Snd.play("click", -10); Game.save_settings()
 func _p_settings() -> void:
-	head.text = "Settings"; scroll.offset_right = 900; var yn := ["Off", "On"]; title("Picture"); _opt("Resolution scale", "scale", [0.0, 0.42, 0.5, 0.58, 0.67, 0.77, 1.0], ["Automatic", "42%", "50%", "58%", "67%", "77%", "Native"]); _opt("Shadows and foliage", "shadows", [0, 1, 2], ["Low", "Medium", "High"]); _opt("Volumetric fog", "fog", [false, true], yn); _opt("Ambient occlusion", "ssao", [false, true], yn); _opt("Vertical sync", "vsync", [false, true], yn); _opt("Frame limit", "fps_cap", [30, 60, 120], ["30", "60", "120"]); _opt("Full screen", "fullscreen", [false, true], yn); _opt("Frame counter", "show_fps", [false, true], yn)
+	head.text = "Settings"; scroll.offset_right = 900; var yn := ["Off", "On"]; title("Picture"); _opt("Mode", "preset", [0, 1], ["Performance", "Quality"]); _opt("Resolution scale", "scale", [0.0, 0.42, 0.5, 0.58, 0.67, 0.77, 1.0], ["Automatic", "42%", "50%", "58%", "67%", "77%", "Native"]); _opt("Shadows and foliage", "shadows", [0, 1, 2], ["Low", "Medium", "High"]); _opt("Volumetric fog", "fog", [false, true], yn); _opt("Ambient occlusion", "ssao", [false, true], yn); _opt("Vertical sync", "vsync", [false, true], yn); _opt("Frame limit", "fps_cap", [30, 60, 120], ["30", "60", "120"]); _opt("Full screen", "fullscreen", [false, true], yn); _opt("Frame counter", "show_fps", [false, true], yn)
 	title("Camera"); _slide("Stick sensitivity", "sens", 0.3, 2.5, 0.1); _slide("Mouse sensitivity", "mouse", 0.2, 3.0, 0.1); _opt("Invert vertical", "invert_y", [false, true], yn); _slide("Camera distance", "cam_dist", 0.75, 1.5, 0.05); _slide("Field of view", "fov", 50, 80, 1); _slide("Camera shake", "shake", 0, 1.5, 0.1)
 	title("Controller"); _slide("Inner dead zone", "dead_in", 0.02, 0.4, 0.02); _slide("Outer dead zone", "dead_out", 0.7, 1.0, 0.02); _slide("Vibration", "rumble", 0, 1.5, 0.1)
 	title("Sound"); _slide("Master", "master", 0, 1, 0.05); _slide("Music", "music", 0, 1, 0.05); _slide("Effects", "sfx", 0, 1, 0.05); _slide("Voices", "voice", 0, 1, 0.05); _opt("Subtitles", "subtitles", [false, true], yn); title("Violence"); _opt("Blood", "gore", [0, 1, 2], ["None", "Reduced", "Full"])

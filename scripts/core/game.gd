@@ -16,7 +16,7 @@ const LABELS := {"fwd": "Move forward", "back": "Move back", "left": "Move left"
 const PAD := {"b0": "✕", "b1": "○", "b2": "□", "b3": "△", "b6": "OPTIONS", "b7": "L3", "b8": "R3", "b9": "L1", "b10": "R1", "b11": "D-PAD ↑", "b12": "D-PAD ↓", "b13": "D-PAD ←", "b14": "D-PAD →", "b20": "TOUCHPAD", "a4+": "L2", "a5+": "R2", "a0-": "L ←", "a0+": "L →", "a1-": "L ↑", "a1+": "L ↓"}
 const ATTRS := {"vigour": ["Vigour", "Health"], "endurance": ["Endurance", "Stamina and equipment load"], "strength": ["Strength", "Damage with heavy arms, guard stability"], "agility": ["Agility", "Damage with light arms, faster recovery"], "intellect": ["Intellect", "Magic reserve and cinder damage"]}
 
-var settings := {"preset": 1, "scale": 0.0, "shadows": 1, "fog": true, "ssao": true, "vsync": true, "fps_cap": 60, "fullscreen": true, "gore": 2, "master": 0.9, "music": 0.75, "sfx": 0.9, "voice": 1.0, "sens": 1.0, "mouse": 1.0, "invert_y": false, "dead_in": 0.16, "dead_out": 0.94, "rumble": 1.0, "shake": 1.0, "cam_dist": 1.0, "fov": 62.0, "subtitles": true, "show_fps": false, "binds": {}}
+var settings := {"preset": 0, "scale": 0.0, "shadows": 1, "fog": true, "ssao": false, "vsync": true, "fps_cap": 60, "fullscreen": true, "gore": 2, "master": 0.9, "music": 0.75, "sfx": 0.9, "voice": 1.0, "sens": 1.0, "mouse": 1.0, "invert_y": false, "dead_in": 0.16, "dead_out": 0.94, "rumble": 1.0, "shake": 1.0, "cam_dist": 1.0, "fov": 62.0, "subtitles": true, "show_fps": false, "binds": {}}
 var data := {}
 var player: Node3D
 var cam: Node3D
@@ -91,24 +91,27 @@ func save_settings() -> void:
 	var c := ConfigFile.new(); for k in settings: c.set_value("s", k, settings[k])
 	c.save("user://settings.cfg"); apply_settings()
 
-## Automatic resolution: about 1.85 million drawn pixels whatever the display, then smaller steps if frames keep arriving late.
+## Performance aims for 60 frames a second. Quality keeps every effect and holds an even 30.
+func use_preset(n: int) -> void: settings.preset = n; settings.ssao = n == 1; settings.fps_cap = [60, 30][n]; settings.scale = 0.0; ease = 1.0
+## Automatic resolution: 1.15 or 1.85 million drawn pixels whatever the display, then smaller steps if frames keep arriving late.
 var ease := 1.0
 var late := 0.0
 var late_n := 0
 func auto_scale() -> float:
-	var px := DisplayServer.window_get_size(); return clampf(sqrt(1.85e6 / maxf(1.0, px.x * px.y)), 0.42, 0.77) * ease
+	var px := DisplayServer.window_get_size(); return maxf(0.38, clampf(sqrt((1.15e6 if settings.preset == 0 else 1.85e6) / maxf(1.0, px.x * px.y)), 0.38, 0.77) * ease)
 func watch_frames(dt: float) -> void:
 	if settings.scale > 0.0 or not playing or get_tree().paused or Engine.time_scale < 1.0 or dt > 0.25: late = 0.0; late_n = 0; return
 	late += dt; late_n += 1
 	if late < 3.0: return
-	if late / late_n > 0.0195 and ease > 0.75: ease *= 0.88; get_viewport().scaling_3d_scale = auto_scale()
+	if late / late_n > (0.0195 if settings.fps_cap >= 60 else 0.036) and ease > 0.75: ease *= 0.88; get_viewport().scaling_3d_scale = auto_scale()
 	late = 0.0; late_n = 0
 func apply_settings() -> void:
 	var vp := get_viewport(); var s: float = settings.scale if settings.scale > 0.0 else auto_scale()
-	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_METALFX_TEMPORAL if s < 0.99 and OS.has_feature("macos") else Viewport.SCALING_3D_MODE_BILINEAR; vp.scaling_3d_scale = s
-	vp.use_taa = s >= 0.99; vp.texture_mipmap_bias = -0.4 if s < 0.99 else 0.0
+	vp.scaling_3d_mode = (Viewport.SCALING_3D_MODE_METALFX_TEMPORAL if settings.preset == 1 else Viewport.SCALING_3D_MODE_METALFX_SPATIAL) if s < 0.99 and OS.has_feature("macos") else Viewport.SCALING_3D_MODE_BILINEAR; vp.scaling_3d_scale = s
+	vp.mesh_lod_threshold = 5.0 if settings.preset == 0 else 2.5
+	vp.use_taa = s >= 0.99 and settings.preset == 1; vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA if settings.preset == 0 else Viewport.SCREEN_SPACE_AA_DISABLED; vp.texture_mipmap_bias = -0.4 if s < 0.99 else 0.0
 	RenderingServer.directional_shadow_atlas_set_size([2048, 3072, 4096][settings.shadows], true); vp.positional_shadow_atlas_size = [1024, 2048, 4096][settings.shadows]
-	RenderingServer.directional_soft_shadow_filter_set_quality([1, 2, 3][settings.shadows]); RenderingServer.positional_soft_shadow_filter_set_quality([0, 1, 2][settings.shadows])
+	RenderingServer.directional_soft_shadow_filter_set_quality([1, 2, 4][settings.shadows]); RenderingServer.positional_soft_shadow_filter_set_quality([1, 2, 3][settings.shadows])
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if settings.vsync else DisplayServer.VSYNC_DISABLED); Engine.max_fps = settings.fps_cap if settings.vsync else 0
 	if not OS.has_feature("editor") and DisplayServer.get_name() != "headless": DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN if settings.fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
 	for b in [["Master", "master"], ["Music", "music"], ["SFX", "sfx"], ["Voice", "voice"]]:
