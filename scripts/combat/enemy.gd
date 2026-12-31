@@ -235,7 +235,6 @@ func _start(k: String) -> void:
 	atk_hist.append(k); if atk_hist.size() > 4: atk_hist.pop_front()
 	var a: Dictionary = ATK[k].duplicate(); if enraged: a["rate"] = 1.13
 	begin_move(k, a, 0.16); guarding = false; rig.guard_goal = 0
-	if kd.has("elite") or kd.has("boss"): super_armour = 0.0
 	if a.has("leap"): velocity.y = 0.0; set_meta("leap", _flat(target.global_position))
 	Snd.play3d("growl" if randf() < 0.4 else "cloth", center(), -5, 1.0 / size)
 
@@ -311,7 +310,7 @@ func _rage() -> void:
 	var pm: ParticleProcessMaterial = flame.process_material; pm.scale_max = 2.0; pm.initial_velocity_max = 2.4
 func stagger(h: Dictionary) -> void:
 	if state == "held": return
-	super.stagger(h); drop_token(); remove_meta("shot"); remove_meta("chained"); if kd.has("elite") or kd.has("boss"): state_len = 2.0; crit_open = 2.0; rig.play("m/Parried", 0.08); Snd.play3d("clang", center(), 2, 0.5)
+	super.stagger(h); drop_token(); remove_meta("shot"); remove_meta("chained"); if kd.has("elite") or kd.has("boss"): state_len = 2.0; crit_open = 2.0; super_armour = 7.0; rig.play("m/Parried", 0.08); Snd.play3d("clang", center(), 2, 0.5)
 func parried() -> void: super.parried(); drop_token(); remove_meta("chained")
 
 func die(h: Dictionary) -> void:
